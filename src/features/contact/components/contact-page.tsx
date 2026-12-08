@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { CalendarIcon, ClockIcon, MapPinIcon, PhoneIcon, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
+import { Breadcrumb } from "@/components/layout/breadcrumb";
 import { MLink } from "@/components/mobile/m-button";
 import { TopBar } from "@/components/mobile/top-bar";
 import { ErrorState } from "@/components/shared";
@@ -23,13 +24,13 @@ function Row({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex items-center gap-3 border-b border-ink-200 bg-white px-4 py-3">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-100">
+    <div className="flex items-center gap-3 border-b border-ink-200 bg-white px-4 py-3 lg:gap-3.5 lg:px-0 lg:py-4 lg:last:border-b-0">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-100 lg:size-12">
         <Icon className="size-5 text-brand-600" strokeWidth={1.8} />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-px">
         <p className="text-xs text-ink-500">{label}</p>
-        <div className="text-sm font-medium break-words text-ink-900">{children}</div>
+        <div className="text-sm font-medium break-words text-ink-900 lg:text-[15px]">{children}</div>
       </div>
       {action}
     </div>
@@ -59,19 +60,21 @@ export function ContactPage() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <TopBar title="Kontak dan lokasi" backHref="/saya" cart={false} />
+      <Breadcrumb items={[{ label: "Beranda", href: "/" }, { label: "Kontak" }]} className="pb-[18px]" />
+      <TopBar title="Kontak dan lokasi" backHref="/saya" cart={false} className="lg:hidden" />
       {isPending ? (
-        <div role="status" className="flex flex-col gap-px">
-          <Skeleton className="h-[190px] rounded-none" />
+        <div role="status" className="flex flex-col gap-px lg:flex-row-reverse lg:gap-6">
+          <Skeleton className="h-[190px] rounded-none lg:h-[420px] lg:flex-1 lg:rounded-xl" />
           {[0, 1, 2].map((i) => (
-            <Skeleton key={i} className="h-[64px] rounded-none" />
+            <Skeleton key={i} className="h-[64px] rounded-none lg:hidden" />
           ))}
+          <Skeleton className="hidden h-[420px] w-[440px] rounded-xl lg:block" />
         </div>
       ) : isError ? (
         <ErrorState title="Gagal memuat informasi kontak" onRetry={() => void refetch()} />
       ) : (
-        <>
-          <div className="relative h-[190px] bg-brand-100">
+        <div className="flex flex-col lg:flex-row-reverse lg:items-start lg:gap-6">
+          <div className="relative h-[190px] bg-brand-100 lg:h-[420px] lg:flex-1 lg:overflow-hidden lg:rounded-xl">
             <iframe
               src={STORE_MAPS_EMBED_URL}
               title="Lokasi Cadas Jaya Teknik di Google Maps"
@@ -88,6 +91,9 @@ export function ContactPage() {
               Buka di peta
             </a>
           </div>
+          <div className="flex flex-col lg:w-[440px] lg:shrink-0 lg:gap-1 lg:rounded-xl lg:border lg:border-ink-200 lg:bg-white lg:p-5">
+          <h2 className="hidden text-[22px] font-bold text-ink-900 lg:block">Kontak dan lokasi</h2>
+          <div className="flex flex-col">
           <Row
             icon={MapPinIcon}
             label="Alamat"
@@ -122,15 +128,17 @@ export function ContactPage() {
               {hours.closed}
             </Row>
           ) : null}
+          </div>
           {phone ? (
-            <div className="p-4">
+            <div className="p-4 lg:p-0 lg:pt-2">
               <MLink href={tel} size="lg" block>
                 <PhoneIcon className="size-[18px]" />
                 Telepon toko
               </MLink>
             </div>
           ) : null}
-        </>
+          </div>
+        </div>
       )}
     </div>
   );

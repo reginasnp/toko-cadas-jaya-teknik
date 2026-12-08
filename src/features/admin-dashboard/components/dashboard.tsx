@@ -59,22 +59,42 @@ function Kpi({
   noteTone: string;
 }) {
   return (
-    <div className="flex flex-col gap-1.5 rounded-xl border border-ink-200 bg-white p-3">
-      <div className="flex items-center gap-2">
-        <span className={cn("flex size-[34px] items-center justify-center rounded-[10px]", tone)}>{icon}</span>
-        <p className="text-xs font-medium text-ink-500">{label}</p>
-      </div>
-      <p className="text-2xl font-bold text-ink-900">{value}</p>
-      <p className={cn("text-xs font-medium", noteTone)}>{note}</p>
+    <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1.5 rounded-xl border border-ink-200 bg-white p-3 lg:gap-x-4 lg:gap-y-0.5 lg:p-5">
+      <span
+        className={cn(
+          "flex size-[34px] items-center justify-center rounded-[10px] lg:row-span-3 lg:size-[52px] lg:rounded-[14px] lg:[&>svg]:size-6",
+          tone,
+        )}
+      >
+        {icon}
+      </span>
+      <p className="text-xs font-medium text-ink-500 lg:text-[13px]">{label}</p>
+      <p className="col-span-2 text-2xl font-bold text-ink-900 lg:col-span-1 lg:text-[28px] lg:leading-tight">{value}</p>
+      <p className={cn("col-span-2 text-xs font-medium lg:col-span-1", noteTone)}>{note}</p>
     </div>
   );
 }
 
-function Card({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
+function Card({
+  title,
+  action,
+  className,
+  children,
+}: {
+  title: string;
+  action?: ReactNode;
+  className?: string;
+  children: ReactNode;
+}) {
   return (
-    <section className="mx-3 mb-3 flex flex-col gap-2 rounded-xl border border-ink-200 bg-white p-3.5">
+    <section
+      className={cn(
+        "mx-3 mb-3 flex flex-col gap-2 rounded-xl border border-ink-200 bg-white p-3.5 lg:m-0 lg:p-5",
+        className,
+      )}
+    >
       <div className="flex items-center gap-2">
-        <h2 className="flex-1 text-[15px] font-bold text-ink-900">{title}</h2>
+        <h2 className="flex-1 text-[15px] font-bold text-ink-900 lg:text-[17px]">{title}</h2>
         {action}
       </div>
       {children}
@@ -156,9 +176,9 @@ export function AdminDashboard() {
   ];
 
   return (
-    <div className="flex flex-1 flex-col pb-3">
+    <div className="flex flex-1 flex-col pb-3 lg:pb-0">
       {header}
-      <div className="grid grid-cols-2 gap-2.5 p-3">
+      <div className="grid grid-cols-2 gap-2.5 p-3 lg:grid-cols-4 lg:gap-4 lg:p-0 lg:pb-5">
         <Kpi
           icon={<ReceiptTextIcon className="size-5 text-brand-600" strokeWidth={2} />}
           tone="bg-brand-100"
@@ -193,7 +213,9 @@ export function AdminDashboard() {
         />
       </div>
 
+      <div className="lg:grid lg:grid-flow-row-dense lg:grid-cols-3 lg:items-start lg:gap-4">
       <Card
+        className="lg:col-span-2"
         title="Penjualan 7 hari"
         action={
           <span className="rounded-md bg-success-soft px-2 py-[3px] text-[11px] font-bold text-success">
@@ -204,19 +226,21 @@ export function AdminDashboard() {
         <div className="flex items-end gap-2 pt-2">
           {chart.points.map((p, i) => (
             <div key={i} className="flex flex-1 flex-col items-center gap-1.5">
-              <div className="flex h-[120px] w-full items-end" title={formatRupiah(p.total)}>
+              <p className="hidden text-[11px] font-medium text-ink-500 lg:block">{compactRupiah(p.total)}</p>
+              <div className="flex h-[120px] w-full items-end lg:h-[220px]" title={formatRupiah(p.total)}>
                 <div
-                  className={cn("w-full rounded-t-md", i === chart.points.length - 1 ? "bg-brand-600" : "bg-brand-200")}
+                  className={cn("w-full rounded-t-md lg:rounded-t-lg", i === chart.points.length - 1 ? "bg-brand-600" : "bg-brand-200")}
                   style={{ height: `${Math.max(2, (p.total / chart.max) * 100)}%` }}
                 />
               </div>
-              <p className="text-[11px] font-medium text-ink-500">{p.label}</p>
+              <p className="text-[11px] font-medium text-ink-500 lg:text-xs">{p.label}</p>
             </div>
           ))}
         </div>
       </Card>
 
       <Card
+        className="lg:col-span-2"
         title="Perlu tindakan"
         action={
           <Link href="/admin/pesanan" className="text-[13px] font-bold text-brand-600">
@@ -273,7 +297,7 @@ export function AdminDashboard() {
         )}
       </Card>
 
-      <Card title="Penjualan terbaru">
+      <Card title="Penjualan terbaru" className="lg:col-start-3">
         {d.latestSales.length === 0 ? (
           <p className="py-4 text-center text-sm text-ink-500">Belum ada penjualan.</p>
         ) : (
@@ -297,6 +321,7 @@ export function AdminDashboard() {
           </ul>
         )}
       </Card>
+      </div>
     </div>
   );
 }
@@ -305,13 +330,15 @@ function DashboardSkeleton({ header }: { header: ReactNode }) {
   return (
     <div role="status" className="flex flex-1 flex-col">
       {header}
-      <div className="grid grid-cols-2 gap-2.5 p-3">
+      <div className="grid grid-cols-2 gap-2.5 p-3 lg:grid-cols-4 lg:gap-4 lg:p-0 lg:pb-5">
         {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-[104px] rounded-xl" />
+          <Skeleton key={i} className="h-[104px] rounded-xl lg:h-[112px]" />
         ))}
       </div>
-      <Skeleton className="mx-3 mb-3 h-[190px] rounded-xl" />
-      <Skeleton className="mx-3 mb-3 h-[210px] rounded-xl" />
+      <div className="lg:grid lg:grid-cols-3 lg:gap-4">
+        <Skeleton className="mx-3 mb-3 h-[190px] rounded-xl lg:col-span-2 lg:m-0 lg:h-[320px]" />
+        <Skeleton className="mx-3 mb-3 h-[210px] rounded-xl lg:m-0 lg:h-[320px]" />
+      </div>
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { LogInIcon, ShieldAlertIcon, ShoppingCartIcon, WifiOffIcon } from "lucide-react";
 import { useState } from "react";
 import { Loader2Icon } from "lucide-react";
+import { CheckoutSteps } from "@/components/layout/checkout-steps";
 import { MButton, MLink } from "@/components/mobile/m-button";
 import { TopBar } from "@/components/mobile/top-bar";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -12,7 +13,8 @@ import { CheckoutForm } from "./checkout-form";
 export function CheckoutPage() {
   return (
     <div className="flex flex-1 flex-col">
-      <TopBar title="Checkout" backHref="/keranjang" cart={false} />
+      <TopBar title="Checkout" backHref="/keranjang" cart={false} className="lg:hidden" />
+      <CheckoutSteps current={2} />
       <CheckoutContent />
     </div>
   );
@@ -96,11 +98,14 @@ function CheckoutContent() {
 
 function CheckoutSkeleton() {
   return (
-    <div role="status" className="flex flex-col gap-1.5">
+    <div role="status" className="flex flex-col gap-1.5 lg:flex-row lg:items-start lg:gap-6">
       <span className="sr-only">Memuat checkout</span>
-      {[96, 150, 130, 100].map((h, i) => (
-        <Skeleton key={i} className="w-full rounded-none" style={{ height: h }} />
-      ))}
+      <div className="flex flex-col gap-1.5 lg:flex-1 lg:gap-[18px]">
+        {[96, 150, 130, 100].map((h, i) => (
+          <Skeleton key={i} className="w-full rounded-none lg:rounded-xl" style={{ height: h }} />
+        ))}
+      </div>
+      <Skeleton className="hidden h-[420px] w-[380px] shrink-0 rounded-xl lg:block" />
     </div>
   );
 }

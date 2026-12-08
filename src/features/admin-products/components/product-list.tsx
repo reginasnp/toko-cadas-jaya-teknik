@@ -56,11 +56,12 @@ export function ProductList() {
   };
 
   return (
-    <div className="flex flex-1 flex-col pb-[76px]">
+    <div className="flex flex-1 flex-col pb-[76px] lg:pb-0">
       <AdminHeader
         title="Produk"
         right={
           <AdminHeaderAction
+            className="lg:hidden"
             label={searching ? "Tutup pencarian" : "Cari"}
             onClick={() => {
               if (searching) setQ("");
@@ -71,12 +72,17 @@ export function ProductList() {
           </AdminHeaderAction>
         }
       />
-      {searching ? (
-        <div className="border-b border-ink-200 bg-white px-3 py-2">
-          <div className="flex h-11 items-center gap-2 rounded-[10px] bg-ink-50 px-3">
+      <div className="lg:mb-4 lg:flex lg:items-center lg:gap-3">
+        <div
+          className={cn(
+            "border-b border-ink-200 bg-white px-3 py-2 lg:w-[320px] lg:shrink-0 lg:border-0 lg:bg-transparent lg:p-0",
+            !searching && "hidden lg:block",
+          )}
+        >
+          <div className="flex h-11 items-center gap-2 rounded-[10px] bg-ink-50 px-3 lg:border-[1.5px] lg:border-ink-200 lg:bg-white">
             <SearchIcon className="size-5 text-brand-600" strokeWidth={2} />
             <input
-              autoFocus
+              autoFocus={searching}
               type="search"
               aria-label="Cari produk"
               placeholder="Cari nama atau SKU"
@@ -86,8 +92,7 @@ export function ProductList() {
             />
           </div>
         </div>
-      ) : null}
-      <div className="cjt-no-scrollbar flex gap-2 overflow-x-auto border-b border-ink-200 bg-white px-3 py-2.5">
+        <div className="cjt-no-scrollbar flex gap-2 overflow-x-auto border-b border-ink-200 bg-white px-3 py-2.5 lg:min-w-0 lg:flex-1 lg:border-0 lg:bg-transparent lg:p-0">
         {FILTERS.map((f) => {
           const active = filter === f.value;
           return (
@@ -106,8 +111,14 @@ export function ProductList() {
             </button>
           );
         })}
+        </div>
+        <MLink href="/admin/produk/baru" size="lg" className="hidden shrink-0 lg:inline-flex">
+          <PlusIcon className="size-[18px]" />
+          Tambah produk
+        </MLink>
       </div>
 
+      <div className="lg:overflow-hidden lg:rounded-xl lg:border lg:border-ink-200 lg:bg-white">
       {products.isPending ? (
         <ListSkeleton />
       ) : products.isError ? (
@@ -124,8 +135,56 @@ export function ProductList() {
         />
       ) : (
         <ul>
+          <li aria-hidden className={cn(PRODUCT_ROW, "hidden bg-ink-50 py-3.5 text-xs font-bold text-ink-500 lg:grid")}>
+            <span>Produk</span>
+            <span>Kondisi</span>
+            <span>Harga</span>
+            <span>Stok</span>
+            <span>Tampil</span>
+            <span>Aksi</span>
+          </li>
           {products.data.items.map((p) => (
-            <li key={p.id} className="border-b border-ink-200 bg-white">
+            <li key={p.id} className="border-b border-ink-200 bg-white last:border-b-0">
+              <div className={cn(PRODUCT_ROW, "hidden py-3 lg:grid")}>
+                <Link href={`/admin/produk/${p.id}`} className="flex min-w-0 items-center gap-3">
+                  <ProductThumb src={p.thumbnailUrl} alt="" className="size-[52px] shrink-0 rounded-lg" />
+                  <span className="line-clamp-2 text-sm font-medium text-ink-900 hover:text-brand-700">{p.name}</span>
+                </Link>
+                <span>
+                  <ProductBadge kind={p.condition} />
+                </span>
+                <span className="text-sm font-bold text-ink-900">{formatRupiah(p.price)}</span>
+                <span className={cn("text-sm", p.condition === "bekas" && p.available <= 2 ? "font-bold text-warning" : "text-ink-900")}>
+                  {p.available} unit
+                </span>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={p.isActive}
+                  aria-label={p.isActive ? "Nonaktifkan produk" : "Aktifkan produk"}
+                  disabled={setActive.isPending}
+                  onClick={() => setActive.mutate({ id: p.id, isActive: !p.isActive })}
+                  className={cn(
+                    "relative h-[26px] w-11 shrink-0 rounded-full transition-colors disabled:opacity-60",
+                    p.isActive ? "bg-brand-600" : "bg-ink-200",
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "absolute top-[3px] size-5 rounded-full bg-white shadow transition-all",
+                      p.isActive ? "right-[3px]" : "left-[3px]",
+                    )}
+                  />
+                </button>
+                <Link
+                  href={`/admin/produk/${p.id}`}
+                  className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] bg-brand-100 px-3 text-[13px] font-bold text-brand-700"
+                >
+                  <PencilIcon className="size-4" />
+                  Ubah
+                </Link>
+              </div>
+              <div className="lg:hidden">
               <SwipeRow
                 actionWidth={168}
                 actions={
@@ -172,12 +231,14 @@ export function ProductList() {
                   <ChevronRightIcon className="size-[18px] shrink-0 text-ink-500" />
                 </Link>
               </SwipeRow>
+              </div>
             </li>
           ))}
         </ul>
       )}
+      </div>
 
-      <StickyBar className="bottom-[68px]">
+      <StickyBar className="bottom-[68px] lg:hidden">
         <MLink href="/admin/produk/baru" size="lg" block>
           <PlusIcon className="size-[18px]" />
           Tambah produk
@@ -186,6 +247,8 @@ export function ProductList() {
     </div>
   );
 }
+
+const PRODUCT_ROW = "grid-cols-[3fr_90px_1.2fr_1fr_70px_110px] items-center gap-4 px-5";
 
 export function ListSkeleton() {
   return (

@@ -38,14 +38,16 @@ function Field({ label, error, children }: { label: string; error?: string; chil
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+const CARD = "lg:rounded-xl lg:border lg:border-ink-200 lg:p-5";
+
+function Section({ title, className, children }: { title: string; className?: string; children: React.ReactNode }) {
   return (
     <>
-      <section className="flex flex-col gap-3 bg-white p-3">
-        <h2 className="text-[15px] font-bold text-ink-900">{title}</h2>
+      <section className={cn("flex flex-col gap-3 bg-white p-3", CARD, className)}>
+        <h2 className="text-[15px] font-bold text-ink-900 lg:text-[17px]">{title}</h2>
         {children}
       </section>
-      <div className="h-1.5 shrink-0" />
+      <div className="h-1.5 shrink-0 lg:hidden" />
     </>
   );
 }
@@ -136,10 +138,11 @@ function SettingsForm({ initial }: { initial: StoreSettingsValues }) {
   const stepBtn = "flex size-[34px] items-center justify-center text-brand-700 disabled:text-ink-300";
 
   return (
-    <div className="flex flex-1 flex-col pb-[76px]">
+    <div className="flex flex-1 flex-col pb-[76px] lg:pb-0">
       <AdminHeader title="Pengaturan toko" backHref="/admin" />
 
-      <Section title="Rekening tujuan transfer">
+      <div className="flex flex-col lg:grid lg:grid-flow-row-dense lg:grid-cols-2 lg:items-start lg:gap-5">
+      <Section title="Rekening tujuan transfer" className="lg:col-start-1 lg:row-span-2">
         {values.bankAccounts.map((account, index) => (
           <div key={index} className="flex flex-col gap-3">
             {index > 0 ? (
@@ -197,7 +200,7 @@ function SettingsForm({ initial }: { initial: StoreSettingsValues }) {
         ) : null}
       </Section>
 
-      <Section title="Kontak dan lokasi">
+      <Section title="Kontak dan lokasi" className="lg:col-start-2">
         <Field label="Alamat toko" error={errors.address}>
           <div className={cn(box(Boolean(errors.address)), "flex items-start gap-2 py-3")}>
             <MapPinIcon className="mt-0.5 size-5 shrink-0 text-ink-500" strokeWidth={1.8} />
@@ -233,8 +236,8 @@ function SettingsForm({ initial }: { initial: StoreSettingsValues }) {
         </Field>
       </Section>
 
-      <section className="flex flex-col gap-2.5 bg-white p-3">
-        <h2 className="text-[15px] font-bold text-ink-900">Batas bayar pesanan transfer</h2>
+      <section className={cn("flex flex-col gap-2.5 bg-white p-3 lg:col-start-2", CARD)}>
+        <h2 className="text-[15px] font-bold text-ink-900 lg:text-[17px]">Batas bayar pesanan transfer</h2>
         <div className="flex items-center gap-2">
           <p className="text-sm text-ink-500">Batalkan otomatis setelah</p>
           <div className="flex h-9 items-center overflow-hidden rounded-lg border-[1.5px] border-ink-200">
@@ -270,12 +273,13 @@ function SettingsForm({ initial }: { initial: StoreSettingsValues }) {
         <p className="text-xs text-ink-500">Usulan awal 24 jam. Sesuaikan dengan kebiasaan toko.</p>
       </section>
 
-      <StickyBar>
-        <MButton size="lg" block loading={update.isPending} onClick={submit}>
+      <StickyBar className="lg:col-span-2 lg:justify-end">
+        <MButton size="lg" block className="lg:w-[220px]" loading={update.isPending} onClick={submit}>
           <CheckIcon className="size-[18px]" />
           Simpan pengaturan
         </MButton>
       </StickyBar>
+      </div>
 
       <SheetRoot open={hoursOpen} onOpenChange={setHoursOpen}>
         <BottomSheet title="Jam operasional">

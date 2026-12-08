@@ -103,14 +103,16 @@ export function ProductEditForm({ id }: { id: string }) {
 
 type EditingProduct = { id: string; name: string; isActive: boolean };
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+const CARD = "lg:rounded-xl lg:border lg:border-ink-200 lg:p-5";
+
+function Section({ title, className, children }: { title: string; className?: string; children: React.ReactNode }) {
   return (
     <>
-      <section className="flex flex-col gap-3 bg-white p-3">
-        <h2 className="text-[15px] font-bold text-ink-900">{title}</h2>
+      <section className={cn("flex flex-col gap-3 bg-white p-3", CARD, className)}>
+        <h2 className="text-[15px] font-bold text-ink-900 lg:text-[17px]">{title}</h2>
         {children}
       </section>
-      <div className="h-1.5 shrink-0" />
+      <div className="h-1.5 shrink-0 lg:hidden" />
     </>
   );
 }
@@ -228,10 +230,11 @@ function ProductForm({
   }
 
   return (
-    <div className="flex flex-1 flex-col pb-[76px]">
+    <div className="flex flex-1 flex-col pb-[76px] lg:pb-0">
       <AdminHeader title={title} backHref="/admin/produk" />
+      <div className="flex flex-col lg:grid lg:grid-flow-row-dense lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start lg:gap-5">
       {hasErrors ? (
-        <div className="bg-white px-3 py-2.5">
+        <div className="bg-white px-3 py-2.5 lg:col-span-2 lg:bg-transparent lg:p-0">
           <div className="flex gap-2.5 rounded-[10px] border border-error-border bg-error-soft p-3">
             <TriangleAlertIcon className="size-5 shrink-0 text-error" strokeWidth={2} />
             <p className="text-[13px] text-ink-900">Periksa isian yang berwarna merah sebelum menyimpan.</p>
@@ -239,7 +242,7 @@ function ProductForm({
         </div>
       ) : null}
 
-      <Section title="Foto produk">
+      <Section title="Foto produk" className="lg:col-start-2">
         <ProductImagesField images={values.images} onChange={(images) => set("images", images)} />
         {errors.images ? (
           <p data-form-error className="text-xs font-medium text-error">
@@ -248,7 +251,7 @@ function ProductForm({
         ) : null}
       </Section>
 
-      <Section title="Informasi produk">
+      <Section title="Informasi produk" className="lg:col-start-1">
         <Field id="name" label="Nama produk" error={errors.name}>
           <input
             id="name"
@@ -338,7 +341,7 @@ function ProductForm({
         </Field>
       </Section>
 
-      <Section title="Detail">
+      <Section title="Detail" className="lg:col-start-1">
         <Field id="specs" label="Spesifikasi" error={errors.specs} hint="Satu baris satu spesifikasi, contoh: Daya: 550 W">
           <textarea
             id="specs"
@@ -369,7 +372,7 @@ function ProductForm({
         </Field>
       </Section>
 
-      <section className="flex flex-col gap-3 bg-white p-3">
+      <section className={cn("flex flex-col gap-3 bg-white p-3 lg:col-start-2", CARD)}>
         <button
           type="button"
           role="switch"
@@ -393,7 +396,10 @@ function ProductForm({
       </section>
 
       {product ? (
-        <section aria-labelledby="danger-zone" className="flex flex-col gap-3 border-y border-error-border bg-error-soft p-3">
+        <section
+          aria-labelledby="danger-zone"
+          className="flex flex-col gap-3 border-y border-error-border bg-error-soft p-3 lg:col-start-2 lg:rounded-xl lg:border lg:p-5"
+        >
           <div className="flex flex-col gap-0.5">
             <h2 id="danger-zone" className="text-sm font-bold text-error">
               Zona berbahaya
@@ -411,15 +417,16 @@ function ProductForm({
         </section>
       ) : null}
 
-      <StickyBar>
-        <MButton variant="outline" size="lg" block onClick={() => router.push("/admin/produk")}>
+      <StickyBar className="lg:col-span-2 lg:justify-end lg:gap-3">
+        <MButton variant="outline" size="lg" block className="lg:w-[160px]" onClick={() => router.push("/admin/produk")}>
           Batal
         </MButton>
-        <MButton size="lg" block loading={pending} onClick={submit}>
+        <MButton size="lg" block className="lg:w-[200px]" loading={pending} onClick={submit}>
           <CheckIcon className="size-[18px]" />
           Simpan produk
         </MButton>
       </StickyBar>
+      </div>
 
       {product ? (
         <DeleteProductDialog

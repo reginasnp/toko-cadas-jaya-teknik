@@ -26,7 +26,7 @@ export function ProductGridSkeleton({
   className?: string;
 }) {
   return (
-    <div className={cn("grid grid-cols-2 gap-2.5 px-3 py-2.5", className)}>
+    <div className={cn("grid grid-cols-2 gap-2.5 px-3 py-2.5 lg:grid-cols-4 lg:gap-4 lg:px-0", className)}>
       {Array.from({ length: count }, (_, i) => (
         <ProductCardSkeleton key={i} />
       ))}
@@ -36,22 +36,28 @@ export function ProductGridSkeleton({
 
 export function CatalogSkeleton() {
   return (
-    <div role="status" className="flex flex-1 flex-col">
+    <div role="status" className="flex flex-1 flex-col lg:flex-row lg:gap-6 lg:pt-[58px]">
       <span className="sr-only">Memuat katalog</span>
-      <div className="px-3 pt-3">
-        <Skeleton className="h-3.5 w-[130px] rounded-md" />
+      <Skeleton className="hidden h-[560px] w-[264px] shrink-0 rounded-xl lg:block" />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="px-3 pt-3 lg:px-0 lg:pt-2">
+          <Skeleton className="h-3.5 w-[130px] rounded-md" />
+        </div>
+        <ProductGridSkeleton count={8} />
       </div>
-      <ProductGridSkeleton />
     </div>
   );
 }
 
 export function ProductDetailSkeleton() {
   return (
-    <div role="status" className="flex flex-1 flex-col bg-white">
+    <div
+      role="status"
+      className="flex flex-1 flex-col bg-white lg:mt-[58px] lg:flex-none lg:flex-row lg:gap-8 lg:rounded-xl lg:border lg:border-ink-200 lg:p-6"
+    >
       <span className="sr-only">Memuat produk</span>
-      <Skeleton className="aspect-square w-full rounded-none" />
-      <div className="flex flex-col gap-3 p-4">
+      <Skeleton className="aspect-square w-full rounded-none lg:w-[520px] lg:shrink-0 lg:rounded-xl" />
+      <div className="flex flex-col gap-3 p-4 lg:flex-1 lg:p-0">
         <Skeleton className="h-5 w-24 rounded-md" />
         <Skeleton className="h-6 w-full rounded-md" />
         <Skeleton className="h-8 w-40 rounded-md" />

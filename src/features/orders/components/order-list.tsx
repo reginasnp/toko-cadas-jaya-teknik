@@ -8,10 +8,12 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { MButton, MLink } from "@/components/mobile/m-button";
 import { BottomSheet, SheetRoot } from "@/components/mobile/sheet";
+import { Breadcrumb } from "@/components/layout/breadcrumb";
 import { TopBar } from "@/components/mobile/top-bar";
 import { useSwipe } from "@/components/mobile/use-swipe";
 import { EmptyState, OrderStatusBadge } from "@/components/shared";
 import { Skeleton } from "@/components/ui/skeleton";
+import { AccountLayout } from "@/features/account";
 import { useIsCustomer } from "@/features/cart";
 import { ProductThumb } from "@/features/cart";
 import { formatDate, formatRupiah } from "@/lib/format";
@@ -63,9 +65,9 @@ function OrderCard({
     }
   }
 
-  const small = "h-[38px] px-3.5 text-[13px]";
+  const small = "h-[38px] px-3.5 text-[13px] lg:h-[42px] lg:px-4 lg:text-sm";
   return (
-    <li className="flex flex-col gap-2.5 border-t border-ink-200 bg-white p-3">
+    <li className="flex flex-col gap-2.5 border-t border-ink-200 bg-white p-3 lg:gap-3 lg:rounded-xl lg:border lg:p-5">
       <div className="flex items-center gap-2">
         <StoreIcon className="size-[18px] text-brand-600" strokeWidth={1.8} />
         <div className="flex min-w-0 flex-1 flex-col gap-px">
@@ -76,14 +78,15 @@ function OrderCard({
         </div>
         <OrderStatusBadge status={order.status} />
       </div>
-      <Link href={`/pesanan/${order.code}`} className="flex items-center gap-2.5">
-        <ProductThumb src={first?.image ?? null} alt="" className="size-14" />
-        <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
-          <p className="line-clamp-2 text-[13px] font-medium text-ink-900">
+      <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:gap-3.5">
+      <Link href={`/pesanan/${order.code}`} className="flex items-center gap-2.5 lg:flex-1 lg:gap-3.5">
+        <ProductThumb src={first?.image ?? null} alt="" className="size-14 lg:size-[72px] lg:rounded-[10px]" />
+        <div className="flex min-w-0 flex-1 flex-col gap-[3px] lg:gap-1">
+          <p className="line-clamp-2 text-[13px] font-medium text-ink-900 lg:text-sm">
             {first?.productName}
             {more > 0 ? ` dan ${more} produk lain` : ""}
           </p>
-          <p className="text-sm font-bold text-brand-700">Total: {formatRupiah(order.total)}</p>
+          <p className="text-sm font-bold text-brand-700 lg:text-[15px]">Total: {formatRupiah(order.total)}</p>
         </div>
       </Link>
       <div className="flex justify-end gap-2">
@@ -113,16 +116,17 @@ function OrderCard({
           </MLink>
         )}
       </div>
+      </div>
     </li>
   );
 }
 
 function OrdersSkeleton() {
   return (
-    <div role="status" className="flex flex-col gap-2">
+    <div role="status" className="flex flex-col gap-2 lg:gap-3.5 lg:pt-3.5">
       <span className="sr-only">Memuat riwayat pesanan</span>
       {[0, 1, 2].map((i) => (
-        <div key={i} className="flex flex-col gap-2.5 bg-white p-3">
+        <div key={i} className="flex flex-col gap-2.5 bg-white p-3 lg:rounded-xl lg:border lg:border-ink-200 lg:p-5">
           <div className="flex items-center gap-2">
             <Skeleton className="size-[18px] rounded" />
             <div className="flex flex-1 flex-col gap-[5px]">
@@ -256,7 +260,7 @@ export function OrderHistory() {
     );
   } else {
     body = (
-      <ul className="flex flex-col">
+      <ul className="flex flex-col lg:gap-3.5 lg:pt-3.5">
         {filtered.map((order) => (
           <OrderCard key={order.id} order={order} onCancel={setCancelCode} />
         ))}
@@ -266,9 +270,11 @@ export function OrderHistory() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <TopBar title="Pesanan saya" backHref="/saya" cart={false} right={searchButton} />
+      <Breadcrumb items={[{ label: "Beranda", href: "/" }, { label: "Pesanan saya" }]} className="pb-[18px]" />
+      <AccountLayout>
+      <TopBar title="Pesanan saya" backHref="/saya" cart={false} right={searchButton} className="lg:pt-0 lg:pb-4" />
       {search !== null ? (
-        <div className="border-b border-ink-200 bg-white px-3 py-2">
+        <div className="border-b border-ink-200 bg-white px-3 py-2 lg:mb-3 lg:rounded-xl lg:border lg:p-3">
           <div className="flex h-11 items-center gap-2 rounded-[10px] bg-ink-50 px-3">
             <SearchIcon className="size-5 text-brand-600" strokeWidth={2} />
             <input
@@ -283,7 +289,7 @@ export function OrderHistory() {
           </div>
         </div>
       ) : null}
-      <div role="tablist" aria-label="Status pesanan" className="cjt-no-scrollbar flex overflow-x-auto border-b border-ink-200 bg-white">
+      <div role="tablist" aria-label="Status pesanan" className="cjt-no-scrollbar flex overflow-x-auto border-b border-ink-200 bg-white lg:gap-5 lg:rounded-xl lg:border lg:px-4">
         {ORDER_TABS.map((t) => {
           const active = tab === t.value;
           return (
@@ -297,7 +303,7 @@ export function OrderHistory() {
               aria-selected={active}
               onClick={() => setTab(t.value)}
               className={cn(
-                "h-[46px] shrink-0 border-b-[3px] px-3.5 text-sm whitespace-nowrap",
+                "h-[46px] shrink-0 border-b-[3px] px-3.5 text-sm whitespace-nowrap lg:h-12 lg:px-1",
                 active ? "border-brand-600 font-bold text-brand-700" : "border-transparent font-medium text-ink-500",
               )}
             >
@@ -309,6 +315,7 @@ export function OrderHistory() {
       <div ref={swipe} className="flex flex-1 flex-col">
         {body}
       </div>
+      </AccountLayout>
 
       <SheetRoot open={cancelCode !== null} onOpenChange={(open) => !open && setCancelCode(null)}>
         <BottomSheet title="Batalkan pesanan">

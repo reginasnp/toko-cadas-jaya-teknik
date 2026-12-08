@@ -21,7 +21,7 @@ export function LoginPage({ searchParams }: { searchParams: SearchParams }) {
 
 export function RegisterPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <AuthShell>
+    <AuthShell title="Buat akun baru">
       <Suspense fallback={<FormSkeleton fields={4} />}>
         <RegisterGate searchParams={searchParams} />
       </Suspense>
@@ -56,7 +56,7 @@ async function AdminLoginGate() {
 
 function FormSkeleton({ fields }: { fields: number }) {
   return (
-    <div className="flex flex-col gap-3.5 px-4 py-5" aria-busy="true" aria-label="Memuat formulir">
+    <div className="flex flex-col gap-3.5 px-4 py-5 lg:p-0" aria-busy="true" aria-label="Memuat formulir">
       <Skeleton className="h-11 w-full rounded-xl" />
       {Array.from({ length: fields }, (_, index) => (
         <div key={index} className="flex flex-col gap-1.5">

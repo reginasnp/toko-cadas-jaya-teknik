@@ -11,7 +11,14 @@ function useKeyboardInset(el: HTMLElement | null) {
     const vv = window.visualViewport;
     if (!vv || !el) return;
 
+    const desktop = window.matchMedia("(min-width: 1024px)");
     const update = () => {
+      // Di desktop sheet tampil sebagai dialog di tengah layar, jadi tidak perlu diangkat.
+      if (desktop.matches) {
+        el.style.bottom = "";
+        el.style.maxHeight = "";
+        return;
+      }
       const inset = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
       el.style.bottom = `${inset}px`;
       el.style.maxHeight = `${Math.min(vv.height * 0.88, vv.height - 16)}px`;
@@ -63,6 +70,7 @@ export function BottomSheet({
         aria-describedby={undefined}
         className={cn(
           "fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[88svh] w-full max-w-[430px] flex-col rounded-t-[20px] bg-white outline-none data-open:animate-in data-open:slide-in-from-bottom data-closed:animate-out data-closed:slide-out-to-bottom",
+          "lg:inset-x-auto lg:top-1/2 lg:bottom-auto lg:left-1/2 lg:max-h-[86svh] lg:max-w-[520px] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:rounded-[20px] lg:shadow-[0_20px_60px_rgba(10,40,70,.25)] lg:data-open:slide-in-from-bottom-0 lg:data-open:zoom-in-95 lg:data-closed:slide-out-to-bottom-0 lg:data-closed:zoom-out-95",
           className,
         )}
         {...props}
@@ -70,7 +78,7 @@ export function BottomSheet({
         <Dialog.Title className="sr-only">{title}</Dialog.Title>
         <Dialog.Close ref={closeRef} className="hidden" tabIndex={-1} aria-hidden />
         <div
-          className="flex h-5 shrink-0 touch-none items-start justify-center pt-2"
+          className="flex h-5 shrink-0 touch-none items-start justify-center pt-2 lg:h-3 lg:[&>span]:hidden"
           onTouchStart={(e) => {
             startY.current = e.touches[0].clientY;
           }}

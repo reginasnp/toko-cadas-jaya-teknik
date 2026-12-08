@@ -6,6 +6,24 @@ export function HomeSkeleton() {
   return (
     <div role="status" className="relative flex flex-col">
       <span className="sr-only">Memuat beranda</span>
+      <div className="hidden flex-col gap-7 pt-6 lg:flex" aria-hidden>
+        <Skeleton className="h-[300px] w-full rounded-2xl" />
+        <div className="grid grid-cols-10 gap-3">
+          {Array.from({ length: 10 }, (_, i) => (
+            <div key={i} className="flex flex-col items-center gap-2">
+              <Skeleton className="size-[68px] rounded-[20px]" />
+              <Skeleton className="h-3 w-14 rounded-md" />
+            </div>
+          ))}
+        </div>
+        <Skeleton className="h-6 w-56 rounded-md" />
+        <div className="grid grid-cols-5 gap-5">
+          {Array.from({ length: 5 }, (_, i) => (
+            <ProductCardSkeleton key={i} />
+          ))}
+        </div>
+      </div>
+      <div className="flex flex-col lg:hidden">
       <HomeNotice />
       <HomeHeader />
       <div className="m-3">
@@ -32,6 +50,7 @@ export function HomeSkeleton() {
       <div className="grid grid-cols-2 gap-2.5 p-3">
         <ProductCardSkeleton />
         <ProductCardSkeleton />
+      </div>
       </div>
     </div>
   );

@@ -24,6 +24,9 @@ const TABS: { value: OrderStatus | null; label: string }[] = [
   { value: "dibatalkan", label: "Dibatalkan" },
 ];
 
+const ORDER_ROW =
+  "grid-cols-[1fr_1.4fr_90px_1.1fr_1.5fr_1fr_120px] items-center gap-4 px-5";
+
 function ago(date: Date) {
   const minutes = Math.max(0, Math.floor((Date.now() - new Date(date).getTime()) / 60000));
   if (minutes < 1) return "Baru saja";
@@ -67,6 +70,7 @@ export function AdminOrderList() {
         title="Pesanan"
         right={
           <AdminHeaderAction
+            className="lg:hidden"
             label={searching ? "Tutup pencarian" : "Cari"}
             onClick={() => {
               if (searching) {
@@ -80,19 +84,22 @@ export function AdminOrderList() {
           </AdminHeaderAction>
         }
       />
-      {searching ? (
+      <div className="lg:mb-4 lg:flex lg:flex-row-reverse lg:items-center lg:gap-6 lg:border-b lg:border-ink-200">
         <form
           role="search"
-          className="border-b border-ink-200 bg-white px-3 py-2"
+          className={cn(
+            "border-b border-ink-200 bg-white px-3 py-2 lg:w-[320px] lg:shrink-0 lg:border-0 lg:bg-transparent lg:p-0",
+            !searching && "hidden lg:block",
+          )}
           onSubmit={(e) => {
             e.preventDefault();
             setParams({ q: text.trim() || null });
           }}
         >
-          <div className="flex h-11 items-center gap-2 rounded-[10px] bg-ink-50 px-3">
+          <div className="flex h-11 items-center gap-2 rounded-[10px] bg-ink-50 px-3 lg:h-[42px] lg:border lg:border-ink-200 lg:bg-white">
             <SearchIcon className="size-5 text-brand-600" strokeWidth={2} />
             <input
-              autoFocus
+              autoFocus={searching}
               type="search"
               aria-label="Cari pesanan"
               placeholder="Cari kode atau nama pelanggan"
@@ -102,8 +109,11 @@ export function AdminOrderList() {
             />
           </div>
         </form>
-      ) : null}
-      <div role="tablist" aria-label="Status pesanan" className="cjt-no-scrollbar flex overflow-x-auto border-b border-ink-200 bg-white">
+      <div
+        role="tablist"
+        aria-label="Status pesanan"
+        className="cjt-no-scrollbar flex overflow-x-auto border-b border-ink-200 bg-white lg:min-w-0 lg:flex-1 lg:gap-2 lg:border-0 lg:bg-transparent"
+      >
         {TABS.map((t) => {
           const active = (t.value ?? undefined) === status;
           const n = t.value === "menunggu_konfirmasi" ? awaiting : 0;
@@ -118,7 +128,7 @@ export function AdminOrderList() {
               aria-selected={active}
               onClick={() => setParams({ status: t.value, page: null })}
               className={cn(
-                "flex h-[46px] shrink-0 items-center gap-1.5 border-b-[3px] px-3.5 text-sm whitespace-nowrap",
+                "flex h-[46px] shrink-0 items-center gap-1.5 border-b-[3px] px-3.5 text-sm whitespace-nowrap lg:-mb-px lg:px-2",
                 active ? "border-brand-600 font-bold text-brand-700" : "border-transparent font-medium text-ink-500",
               )}
             >
@@ -130,8 +140,12 @@ export function AdminOrderList() {
           );
         })}
       </div>
+      </div>
 
-      <div ref={swipe} className="flex flex-1 flex-col">
+      <div
+        ref={swipe}
+        className="flex flex-1 flex-col lg:flex-none lg:overflow-hidden lg:rounded-xl lg:border lg:border-ink-200 lg:bg-white"
+      >
         {list.isPending ? (
           <OrdersSkeleton />
         ) : list.isError ? (
@@ -144,9 +158,39 @@ export function AdminOrderList() {
           />
         ) : (
           <ul>
+            <li aria-hidden className={cn(ORDER_ROW, "hidden bg-ink-50 py-3.5 text-xs font-bold text-ink-500 lg:grid")}>
+              <span>Pesanan</span>
+              <span>Pelanggan</span>
+              <span>Metode</span>
+              <span>Total</span>
+              <span>Status</span>
+              <span>Waktu</span>
+              <span />
+            </li>
             {list.data.items.map((o) => (
-              <li key={o.id} className="border-b border-ink-200 bg-white">
-                <Link href={`/admin/pesanan/${o.code}`} className="flex flex-col gap-2 p-3">
+              <li key={o.id} className="border-b border-ink-200 bg-white last:border-b-0">
+                <Link href={`/admin/pesanan/${o.code}`} className={cn(ORDER_ROW, "hidden py-3.5 hover:bg-ink-50 lg:grid")}>
+                  <span className="truncate text-sm font-bold text-ink-900">{o.code}</span>
+                  <span className="flex min-w-0 flex-col">
+                    <span className="truncate text-sm text-ink-900">{o.recipientName}</span>
+                    <span className="text-xs text-ink-500">{o.lineCount} produk</span>
+                  </span>
+                  <span className="text-sm text-ink-500">{PAYMENT_METHOD_LABEL[o.paymentMethod]}</span>
+                  <span className="text-sm font-bold text-ink-900">{formatRupiah(o.total)}</span>
+                  <span>
+                    <OrderStatusBadge status={o.status} />
+                  </span>
+                  <span className="text-[13px] text-ink-500">{ago(o.createdAt)}</span>
+                  <span
+                    className={cn(
+                      "flex h-[38px] items-center justify-center rounded-[10px] px-4 text-[13px] font-bold",
+                      o.status === "menunggu_konfirmasi" ? "bg-brand-600 text-white" : "bg-brand-100 text-brand-700",
+                    )}
+                  >
+                    {o.status === "menunggu_konfirmasi" ? "Cek bukti" : o.status === "dibayar" ? "Proses" : "Detail"}
+                  </span>
+                </Link>
+                <Link href={`/admin/pesanan/${o.code}`} className="flex flex-col gap-2 p-3 lg:hidden">
                   <div className="flex items-center gap-2">
                     <p className="flex-1 text-sm font-bold text-ink-900">{o.code}</p>
                     <OrderStatusBadge status={o.status} />

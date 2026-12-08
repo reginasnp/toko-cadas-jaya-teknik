@@ -75,7 +75,7 @@ function RankChart({
 }) {
   const top = Math.max(1, ...items.map(valueOf));
   return (
-    <section className={cn("mt-3 flex flex-col gap-1 rounded-xl border border-ink-200 bg-white p-3.5", className)}>
+    <section className={cn("mt-3 flex flex-col gap-1 rounded-xl border border-ink-200 bg-white p-3.5 lg:p-5", className)}>
       <h2 className="text-[15px] font-bold text-ink-900">{title}</h2>
       <p className="text-xs text-ink-500">{hint}</p>
       {loading ? (
@@ -195,7 +195,12 @@ export function SalesReport() {
           </AdminHeaderAction>
         }
       />
-      <div role="radiogroup" aria-label="Jenis periode" className="m-3 flex rounded-[10px] bg-ink-100 p-[3px] print:hidden">
+      <div className="lg:mb-5 lg:flex lg:items-center lg:gap-3">
+      <div
+        role="radiogroup"
+        aria-label="Jenis periode"
+        className="m-3 flex rounded-[10px] bg-ink-100 p-[3px] lg:m-0 lg:w-[320px] lg:shrink-0 print:hidden"
+      >
         {MODES.map((m) => (
           <button
             key={m.value}
@@ -214,7 +219,7 @@ export function SalesReport() {
       </div>
 
       {mode === "rentang" ? (
-        <div className="mx-3 grid grid-cols-2 gap-2 print:hidden">
+        <div className="mx-3 grid grid-cols-2 gap-2 lg:mx-0 lg:w-[420px] print:hidden">
           {(
             [
               ["Dari tanggal", rangeFrom, setRangeFrom, undefined, rangeTo],
@@ -234,7 +239,7 @@ export function SalesReport() {
           ))}
         </div>
       ) : (
-        <label className="relative mx-3 flex h-12 items-center gap-2.5 rounded-[10px] border-[1.5px] border-ink-200 bg-white px-3 print:hidden">
+        <label className="relative mx-3 flex h-12 items-center gap-2.5 rounded-[10px] border-[1.5px] border-ink-200 bg-white px-3 lg:mx-0 lg:w-[280px] print:hidden">
           <CalendarIcon className="size-5 text-brand-600" strokeWidth={1.8} />
           <span className="flex-1 text-[15px] font-bold text-ink-900">
             {period ? format(period.from, "MMMM yyyy", { locale: localeId }) : "Pilih bulan"}
@@ -249,6 +254,7 @@ export function SalesReport() {
           />
         </label>
       )}
+      </div>
 
       {"error" in resolved ? (
         <p className="m-3 rounded-[10px] border border-warning-border bg-warning-soft px-4 py-3 text-sm font-medium text-warning">
@@ -266,8 +272,8 @@ export function SalesReport() {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-2.5 p-3">
-            <div className="flex flex-col gap-1.5 rounded-xl border border-ink-200 bg-white p-3">
+          <div className="grid grid-cols-2 gap-2.5 p-3 lg:gap-4 lg:p-0 lg:pb-4">
+            <div className="flex flex-col gap-1.5 rounded-xl border border-ink-200 bg-white p-3 lg:p-5">
               <div className="flex items-center gap-2">
                 <span className="flex size-[34px] items-center justify-center rounded-[10px] bg-success-soft">
                   <WalletIcon className="size-5 text-success" strokeWidth={2} />
@@ -281,7 +287,7 @@ export function SalesReport() {
                   : `${delta >= 0 ? "+" : ""}${delta}% dari ${mode === "rentang" ? "periode" : "bulan"} lalu`}
               </p>
             </div>
-            <div className="flex flex-col gap-1.5 rounded-xl border border-ink-200 bg-white p-3">
+            <div className="flex flex-col gap-1.5 rounded-xl border border-ink-200 bg-white p-3 lg:p-5">
               <div className="flex items-center gap-2">
                 <span className="flex size-[34px] items-center justify-center rounded-[10px] bg-brand-100">
                   <ReceiptTextIcon className="size-5 text-brand-600" strokeWidth={2} />
@@ -295,14 +301,14 @@ export function SalesReport() {
             </div>
           </div>
 
-          <section className="mx-3 flex flex-col gap-2 rounded-xl border border-ink-200 bg-white p-3.5">
-            <h2 className="text-[15px] font-bold text-ink-900">
+          <section className="mx-3 flex flex-col gap-2 rounded-xl border border-ink-200 bg-white p-3.5 lg:mx-0 lg:p-5">
+            <h2 className="text-[15px] font-bold text-ink-900 lg:text-[17px]">
               {mode === "bulanan" ? "Penjualan per minggu" : "Penjualan per hari"}
             </h2>
             <div className={cn("flex items-end", mode === "bulanan" ? "gap-2" : "gap-0.5")}>
               {bars.map((b, i) => (
                 <div key={i} className="flex min-w-0 flex-1 flex-col items-center gap-1.5">
-                  <div className="flex h-[130px] w-full items-end" title={formatRupiah(b.total)}>
+                  <div className="flex h-[130px] w-full items-end lg:h-[220px]" title={formatRupiah(b.total)}>
                     <div
                       className={cn("w-full rounded-t-md", i === peak && b.total > 0 ? "bg-brand-600" : "bg-brand-200")}
                       style={{ height: `${Math.max(2, (b.total / max) * 100)}%` }}
@@ -316,13 +322,14 @@ export function SalesReport() {
             </div>
           </section>
 
+          <div className="lg:mt-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4">
           <RankChart
             title="10 produk terlaris"
             hint="Diurutkan berdasarkan jumlah unit terjual"
             items={(breakdown.data?.byProduct ?? []).map((p) => ({ id: String(p.id), name: p.name, units: p.units, revenue: p.revenue }))}
             valueOf={(i) => i.units}
             loading={breakdown.isPending}
-            className="mx-3"
+            className="mx-3 lg:m-0"
           />
           <RankChart
             title="10 kategori terlaris"
@@ -330,8 +337,9 @@ export function SalesReport() {
             items={(breakdown.data?.byCategory ?? []).map((c) => ({ id: String(c.id), name: c.name, units: c.units, revenue: c.revenue }))}
             valueOf={(i) => i.revenue}
             loading={breakdown.isPending}
-            className="m-3"
+            className="m-3 lg:m-0"
           />
+          </div>
         </>
       )}
 

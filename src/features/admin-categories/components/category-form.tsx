@@ -111,9 +111,9 @@ function CategoryForm({ target }: { target: Target }) {
   const title = target.mode === "edit" ? "Ubah kategori" : "Tambah kategori";
   const nameId = `${fieldId}-name`;
   return (
-    <form onSubmit={onSubmit} className="flex flex-1 flex-col pb-[76px]" noValidate>
+    <form onSubmit={onSubmit} className="flex flex-1 flex-col pb-[76px] lg:pb-0" noValidate>
       <AdminHeader title={title} backHref="/admin/kategori" />
-      <section className="flex flex-col gap-3 bg-white p-3">
+      <section className="flex flex-col gap-3 bg-white p-3 lg:w-full lg:max-w-[640px] lg:gap-5 lg:rounded-xl lg:border lg:border-ink-200 lg:p-6">
         <div className="flex flex-col gap-1.5">
           <label htmlFor={nameId} className="text-[13px] font-medium text-ink-900">
             Nama kategori
@@ -145,7 +145,7 @@ function CategoryForm({ target }: { target: Target }) {
           <span id={`${fieldId}-icon`} className="text-[13px] font-medium text-ink-900">
             Ikon
           </span>
-          <div role="radiogroup" aria-labelledby={`${fieldId}-icon`} className="grid grid-cols-4 gap-2">
+          <div role="radiogroup" aria-labelledby={`${fieldId}-icon`} className="grid grid-cols-4 gap-2 lg:grid-cols-8">
             {(Object.entries(CATEGORY_ICONS) as [CategoryIconKey, (typeof CATEGORY_ICONS)[CategoryIconKey]][]).map(
               ([key, { label, Icon }]) => (
                 <button
@@ -171,11 +171,11 @@ function CategoryForm({ target }: { target: Target }) {
           <p className="text-xs font-medium text-ink-500">Ketuk lagi untuk memakai ikon otomatis dari nama</p>
         </div>
       </section>
-      <StickyBar>
-        <MButton variant="outline" size="lg" block onClick={() => router.push("/admin/kategori")}>
+      <StickyBar className="lg:mt-4 lg:w-full lg:max-w-[640px] lg:justify-end lg:gap-3">
+        <MButton variant="outline" size="lg" block className="lg:w-[160px]" onClick={() => router.push("/admin/kategori")}>
           Batal
         </MButton>
-        <MButton type="submit" size="lg" block loading={pending}>
+        <MButton type="submit" size="lg" block className="lg:w-[160px]" loading={pending}>
           <CheckIcon className="size-[18px]" />
           Simpan
         </MButton>

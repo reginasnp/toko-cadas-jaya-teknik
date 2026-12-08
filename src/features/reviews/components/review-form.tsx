@@ -21,15 +21,15 @@ import { ReviewPhotosField } from "./review-photos-field";
 
 function Header({ code }: { code: string }) {
   return (
-    <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-0.5 border-b border-ink-200 bg-white px-1">
+    <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-0.5 border-b border-ink-200 bg-white px-1 lg:static lg:order-first lg:h-auto lg:flex-row-reverse lg:border-0 lg:bg-transparent lg:px-6 lg:pt-5 lg:pb-1">
       <Link
         href={`/pesanan/${code}`}
         aria-label="Tutup"
-        className="flex size-11 shrink-0 items-center justify-center rounded-full text-brand-700"
+        className="flex size-11 shrink-0 items-center justify-center rounded-full text-brand-700 lg:size-10 lg:text-ink-500 lg:hover:bg-ink-50"
       >
         <XIcon className="size-[22px]" strokeWidth={1.8} />
       </Link>
-      <h1 className="flex-1 text-[17px] leading-[1.35] font-bold text-ink-900">Tulis ulasan</h1>
+      <h1 className="flex-1 text-[17px] leading-[1.35] font-bold text-ink-900 lg:text-xl">Tulis ulasan</h1>
     </header>
   );
 }
@@ -57,9 +57,9 @@ export function ReviewForm({ code, itemId }: { code: string; itemId: string }) {
 
   if (order.isPending) {
     return (
-      <div className="flex flex-1 flex-col">
+      <div className="flex flex-1 flex-col lg:mx-auto lg:my-8 lg:w-[560px] lg:flex-none lg:overflow-hidden lg:rounded-2xl lg:border lg:border-ink-200 lg:bg-white lg:shadow-[0_12px_40px_rgba(10,40,70,.16)]">
         <Header code={code} />
-        <div role="status" className="flex flex-col gap-4 px-4 pt-3">
+        <div role="status" className="flex flex-col gap-4 px-4 pt-3 lg:px-6 lg:pb-6">
           <Skeleton className="h-[68px] rounded-[10px]" />
           <Skeleton className="h-24 rounded-[10px]" />
           <Skeleton className="h-36 rounded-[10px]" />
@@ -129,9 +129,9 @@ export function ReviewForm({ code, itemId }: { code: string; itemId: string }) {
   const status = order.data.status === "selesai" ? "Selesai" : "Belum selesai";
 
   return (
-    <div className="flex flex-1 flex-col bg-white">
+    <div className="flex flex-1 flex-col bg-white lg:mx-auto lg:my-8 lg:w-[560px] lg:flex-none lg:overflow-hidden lg:rounded-2xl lg:border lg:border-ink-200 lg:bg-white lg:shadow-[0_12px_40px_rgba(10,40,70,.16)]">
       <Header code={code} />
-      <div className="flex flex-col gap-[18px] px-4 pt-3 pb-[100px]">
+      <div className="flex flex-col gap-[18px] px-4 pt-3 pb-[100px] lg:px-6 lg:pb-2">
         {invalid ? (
           <div role="alert" className="flex items-start gap-2.5 rounded-[10px] border border-error-border bg-error-soft p-3">
             <CircleAlertIcon className="size-[22px] shrink-0 text-error" strokeWidth={2} />
@@ -225,7 +225,7 @@ export function ReviewForm({ code, itemId }: { code: string; itemId: string }) {
         </div>
       </div>
 
-      <StickyBar>
+      <StickyBar className="lg:px-6 lg:pt-2 lg:pb-6">
         <MButton block className="h-[52px]" loading={create.isPending || uploading} onClick={submit}>
           Kirim ulasan
         </MButton>

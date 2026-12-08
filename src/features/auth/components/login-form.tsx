@@ -50,7 +50,7 @@ export function LoginForm({ next }: { next: string }) {
   return (
     <>
       <AuthTabs active="masuk" next={next} />
-      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3.5 px-4 py-5">
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3.5 px-4 py-5 lg:gap-4 lg:p-0">
         {formError ? (
           <AuthBanner tone="error" title="Gagal masuk">
             {formError}

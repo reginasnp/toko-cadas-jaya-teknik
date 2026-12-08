@@ -20,12 +20,12 @@ export function ErrorState({
   className,
 }: ErrorStateProps) {
   return (
-    <div className={cn("flex flex-col items-center gap-3 px-6 py-24 text-center", className)}>
-      <span className="flex size-[110px] items-center justify-center rounded-full bg-error-soft">
+    <div className={cn("flex flex-col items-center gap-3 px-6 py-24 text-center lg:gap-4 lg:py-28", className)}>
+      <span className="flex size-[110px] items-center justify-center rounded-full bg-error-soft lg:size-[140px]">
         <WifiOffIcon className="size-12 text-error" strokeWidth={1.6} />
       </span>
-      <h2 className="text-xl leading-[1.35] font-bold text-ink-900">{title}</h2>
-      <p className="text-balance text-sm leading-[1.35] text-ink-500">{description}</p>
+      <h2 className="text-xl leading-[1.35] font-bold text-ink-900 lg:text-[28px]">{title}</h2>
+      <p className="max-w-[460px] text-balance text-sm leading-[1.35] text-ink-500 lg:text-base lg:leading-[1.5]">{description}</p>
       {onRetry ? (
         <MButton onClick={onRetry} className="px-7">
           <RefreshCwIcon className="size-[18px]" />

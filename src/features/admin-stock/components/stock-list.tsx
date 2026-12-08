@@ -74,7 +74,10 @@ export function StockList({ adjustId }: { adjustId?: string }) {
           </AdminHeaderAction>
         }
       />
-      <div role="tablist" className="cjt-no-scrollbar flex overflow-x-auto border-b border-ink-200 bg-white">
+      <div
+        role="tablist"
+        className="cjt-no-scrollbar flex overflow-x-auto border-b border-ink-200 bg-white lg:mb-4 lg:gap-2 lg:bg-transparent"
+      >
         {TABS.map((t) => (
           <button
             key={t.value}
@@ -83,7 +86,7 @@ export function StockList({ adjustId }: { adjustId?: string }) {
             aria-selected={tab === t.value}
             onClick={() => setTab(t.value)}
             className={cn(
-              "h-[46px] shrink-0 border-b-[3px] px-3.5 text-sm whitespace-nowrap",
+              "h-[46px] shrink-0 border-b-[3px] px-3.5 text-sm whitespace-nowrap lg:-mb-px lg:px-2",
               tab === t.value ? "border-brand-600 font-bold text-brand-700" : "border-transparent font-medium text-ink-500",
             )}
           >
@@ -92,7 +95,10 @@ export function StockList({ adjustId }: { adjustId?: string }) {
         ))}
       </div>
 
-      <div ref={swipe} className="flex flex-1 flex-col">
+      <div
+        ref={swipe}
+        className="flex flex-1 flex-col lg:flex-none lg:overflow-hidden lg:rounded-xl lg:border lg:border-ink-200 lg:bg-white"
+      >
         {tab === "riwayat" ? (
           history.isPending ? (
             <ListSkeleton />
@@ -103,7 +109,7 @@ export function StockList({ adjustId }: { adjustId?: string }) {
           ) : (
             <ul>
               {history.data.map((log) => (
-                <li key={log.id} className="flex items-center gap-3 border-b border-ink-200 bg-white p-3">
+                <li key={log.id} className="flex items-center gap-3 border-b border-ink-200 bg-white p-3 last:border-b-0 lg:px-5 lg:py-3.5">
                   <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <p className="truncate text-sm font-medium text-ink-900">{log.productName}</p>
                     <p className="text-xs text-ink-500">
@@ -135,8 +141,38 @@ export function StockList({ adjustId }: { adjustId?: string }) {
           />
         ) : (
           <ul>
+            <li aria-hidden className={cn(STOCK_ROW, "hidden bg-ink-50 py-3.5 text-xs font-bold text-ink-500 lg:grid")}>
+              <span>Produk</span>
+              <span>Fisik</span>
+              <span>Terkunci</span>
+              <span>Tersedia</span>
+              <span />
+            </li>
             {stock.data.items.map((p) => (
-              <li key={p.id} className="flex flex-col gap-2.5 border-b border-ink-200 bg-white p-3">
+              <li key={p.id} className="border-b border-ink-200 bg-white last:border-b-0">
+                <div className={cn(STOCK_ROW, "hidden py-3 lg:grid")}>
+                  <div className="flex min-w-0 items-center gap-3">
+                    <ProductThumb src={p.thumbnailUrl} alt="" className="size-12 shrink-0" />
+                    <div className="flex min-w-0 flex-col gap-1">
+                      <p className="line-clamp-1 text-sm font-medium text-ink-900">{p.name}</p>
+                      <div>
+                        <ProductBadge kind={p.condition} />
+                      </div>
+                    </div>
+                  </div>
+                  <span className="text-sm font-bold text-ink-900">{p.stockPhysical}</span>
+                  <span className="text-sm font-bold text-warning">{p.stockLocked}</span>
+                  <span className={cn("text-sm font-bold", p.available <= 0 ? "text-error" : "text-success")}>
+                    {p.available}
+                  </span>
+                  <Link
+                    href={`/admin/stok/${p.id}`}
+                    className="inline-flex h-9 items-center justify-center rounded-[10px] bg-brand-100 px-4 text-[13px] font-bold text-brand-700"
+                  >
+                    Atur stok
+                  </Link>
+                </div>
+                <div className="flex flex-col gap-2.5 p-3 lg:hidden">
                 <div className="flex items-center gap-2.5">
                   <ProductThumb src={p.thumbnailUrl} alt="" className="size-12" />
                   <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -157,6 +193,7 @@ export function StockList({ adjustId }: { adjustId?: string }) {
                   <Stat label="Terkunci" value={p.stockLocked} tone="text-warning" />
                   <Stat label="Tersedia" value={p.available} tone={p.available <= 0 ? "text-error" : "text-success"} />
                 </div>
+                </div>
               </li>
             ))}
           </ul>
@@ -171,6 +208,8 @@ export function StockList({ adjustId }: { adjustId?: string }) {
     </div>
   );
 }
+
+const STOCK_ROW = "grid-cols-[minmax(0,1fr)_100px_100px_100px_120px] items-center gap-4 px-5";
 
 function AdjustForm({
   product,

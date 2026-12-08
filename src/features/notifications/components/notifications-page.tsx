@@ -33,9 +33,9 @@ const ICONS: Record<string, { icon: LucideIcon; tone: string }> = {
 
 function Header({ onMarkAll, disabled }: { onMarkAll?: () => void; disabled?: boolean }) {
   return (
-    <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-0.5 border-b border-ink-200 bg-white px-1">
-      <span className="w-3" />
-      <h1 className="flex-1 text-[17px] font-bold text-ink-900">Notifikasi</h1>
+    <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-0.5 border-b border-ink-200 bg-white px-1 lg:static lg:h-auto lg:border-0 lg:bg-transparent lg:px-0 lg:pt-7 lg:pb-3">
+      <span className="w-3 lg:hidden" />
+      <h1 className="flex-1 text-[17px] font-bold text-ink-900 lg:text-[28px]">Notifikasi</h1>
       {onMarkAll ? (
         <button
           type="button"
@@ -59,9 +59,9 @@ export function NotificationsPage() {
 
   if (sessionPending || (isCustomer && feed.isPending)) {
     return (
-      <div className="flex flex-1 flex-col">
+      <div className="flex flex-1 flex-col lg:mx-auto lg:w-full lg:max-w-[760px]">
         <Header />
-        <div role="status" className="flex flex-col">
+        <div role="status" className="flex flex-col lg:overflow-hidden lg:rounded-xl lg:border lg:border-ink-200">
           {[0, 1, 2, 3].map((i) => (
             <div key={i} className="flex items-start gap-3 border-b border-ink-200 bg-white px-3 py-3.5">
               <Skeleton className="size-[42px] rounded-full" />
@@ -78,7 +78,7 @@ export function NotificationsPage() {
 
   if (!session || !isCustomer) {
     return (
-      <div className="flex flex-1 flex-col">
+      <div className="flex flex-1 flex-col lg:mx-auto lg:w-full lg:max-w-[760px]">
         <Header />
         <EmptyState
           icon={BellIcon}
@@ -100,7 +100,7 @@ export function NotificationsPage() {
   ] as const;
 
   return (
-    <div className="flex flex-1 flex-col">
+    <div className="flex flex-1 flex-col lg:mx-auto lg:w-full lg:max-w-[760px]">
       <Header onMarkAll={() => markAll.mutate()} disabled={unread === 0 || markAll.isPending} />
       {items.length === 0 ? (
         <EmptyState
@@ -113,9 +113,9 @@ export function NotificationsPage() {
           const rows = items.filter((i) => i.group === group.key);
           if (rows.length === 0) return null;
           return (
-            <section key={group.key}>
-              <h2 className="px-3 pt-3.5 pb-1.5 text-[13px] font-bold text-ink-500 first:pt-2.5">{group.label}</h2>
-              <ul>
+            <section key={group.key} className="lg:pb-2">
+              <h2 className="px-3 pt-3.5 pb-1.5 text-[13px] font-bold text-ink-500 first:pt-2.5 lg:px-0 lg:pb-2.5">{group.label}</h2>
+              <ul className="lg:overflow-hidden lg:rounded-xl lg:border lg:border-ink-200">
                 {rows.map((item) => {
                   const { icon: Icon, tone } = ICONS[item.title] ?? ICONS["Pesanan diproses"];
                   return (
@@ -123,7 +123,7 @@ export function NotificationsPage() {
                       <Link
                         href={item.href}
                         className={cn(
-                          "flex items-start gap-3 border-b border-ink-200 px-3 py-3.5",
+                          "flex items-start gap-3 border-b border-ink-200 px-3 py-3.5 lg:px-5 lg:py-4 lg:hover:bg-ink-50",
                           item.unread ? "bg-brand-50" : "bg-white",
                         )}
                       >

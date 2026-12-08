@@ -57,14 +57,27 @@ function buildSteps(order: Order): Step[] {
   return steps;
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({
+  title,
+  className,
+  children,
+}: {
+  title: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
   return (
     <>
-      <section className="flex flex-col gap-2.5 bg-white p-3">
-        <h2 className="text-[15px] font-bold text-ink-900">{title}</h2>
+      <section
+        className={cn(
+          "flex flex-col gap-2.5 bg-white p-3 lg:rounded-xl lg:border lg:border-ink-200 lg:p-5",
+          className,
+        )}
+      >
+        <h2 className="text-[15px] font-bold text-ink-900 lg:text-[17px]">{title}</h2>
         {children}
       </section>
-      <div className="h-1.5 shrink-0" />
+      <div className="h-1.5 shrink-0 lg:hidden" />
     </>
   );
 }
@@ -128,21 +141,22 @@ export function AdminOrderDetail({ code }: { code: string }) {
   const noteValid = note.trim().length >= 3;
 
   return (
-    <div className="flex flex-1 flex-col pb-[76px]">
+    <div className="flex flex-1 flex-col pb-[76px] lg:pb-0">
       <AdminHeader
         title={order.code}
         backHref="/admin/pesanan"
-        right={<OrderStatusBadge status={order.status} className="mr-3" />}
+        right={<OrderStatusBadge status={order.status} className="mr-3 lg:mr-0" />}
       />
 
+      <div className="flex flex-col lg:grid lg:grid-flow-row-dense lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-5">
       {order.paymentMethod === "transfer" ? (
-        <Section title="Bukti transfer">
+        <Section title="Bukti transfer" className="lg:col-start-1 lg:row-span-2">
           {proof?.proofUrl ? (
             <button
               type="button"
               onClick={() => setZoom(true)}
               onDoubleClick={() => setZoom(true)}
-              className="relative h-[210px] overflow-hidden rounded-xl bg-toast"
+              className="relative h-[210px] overflow-hidden rounded-xl bg-toast lg:h-[440px]"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={proof.proofUrl} alt="Bukti transfer" className="size-full object-cover" />
@@ -161,14 +175,14 @@ export function AdminOrderDetail({ code }: { code: string }) {
         </Section>
       ) : null}
 
-      <Section title="Pelanggan">
+      <Section title="Pelanggan" className="lg:col-start-2">
         <Info label="Nama">{order.recipientName}</Info>
         <Info label="Telepon">{order.phone}</Info>
         <Info label="Pengambilan">{order.fulfillment === "ambil" ? "Ambil di toko" : "Dikirim"}</Info>
         {order.fulfillment === "kirim" && order.address ? <Info label="Alamat">{order.address}</Info> : null}
       </Section>
 
-      <Section title="Produk">
+      <Section title="Produk" className="lg:col-start-1">
         {order.items.map((item) => (
           <div key={item.id} className="flex items-center gap-2">
             <p className="flex-1 text-sm font-medium text-ink-900">
@@ -185,8 +199,8 @@ export function AdminOrderDetail({ code }: { code: string }) {
         ) : null}
       </Section>
 
-      <section className="flex flex-col gap-1.5 bg-white p-3">
-        <h2 className="text-[15px] font-bold text-ink-900">Riwayat status</h2>
+      <section className="flex flex-col gap-1.5 bg-white p-3 lg:col-start-2 lg:row-span-2 lg:rounded-xl lg:border lg:border-ink-200 lg:p-5">
+        <h2 className="text-[15px] font-bold text-ink-900 lg:text-[17px]">Riwayat status</h2>
         <ol className="flex flex-col pt-1.5">
           {steps.map((step, i) => {
             const dot =
@@ -223,9 +237,7 @@ export function AdminOrderDetail({ code }: { code: string }) {
             );
           })}
         </ol>
-      </section>
-
-      <StickyBar>
+      <StickyBar className="lg:mt-4 lg:border-t lg:border-ink-200 lg:pt-4">
         {awaiting ? (
           <>
             <MButton variant="dangerOutline" size="lg" className="flex-1" disabled={busy} onClick={() => setRejectOpen(true)}>
@@ -282,6 +294,8 @@ export function AdminOrderDetail({ code }: { code: string }) {
           <p className="flex-1 text-center text-sm text-ink-500">Pesanan sudah ditutup.</p>
         )}
       </StickyBar>
+      </section>
+      </div>
 
       <SheetRoot open={rejectOpen} onOpenChange={setRejectOpen}>
         <BottomSheet title="Tolak bukti transfer">

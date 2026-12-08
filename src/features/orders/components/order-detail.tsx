@@ -12,6 +12,7 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
+import { Breadcrumb } from "@/components/layout/breadcrumb";
 import { MButton, MLink } from "@/components/mobile/m-button";
 import { BottomSheet, SheetClose, SheetRoot } from "@/components/mobile/sheet";
 import { StickyBar } from "@/components/mobile/sticky-bar";
@@ -227,13 +228,22 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 
 function Header({ code }: { code?: string }) {
   return (
-    <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-0.5 border-b border-ink-200 bg-white px-1">
-      <BackButton href="/pesanan" />
-      <h1 className="flex-1 text-[17px] font-bold text-ink-900">Detail pesanan</h1>
-      {code ? (
-        <span className="mr-3 rounded-md bg-toast px-2 py-[3px] text-[11px] font-bold text-white">{code}</span>
-      ) : null}
-    </header>
+    <>
+      <Breadcrumb
+        items={[
+          { label: "Beranda", href: "/" },
+          { label: "Pesanan saya", href: "/pesanan" },
+          { label: code ?? "Detail pesanan" },
+        ]}
+      />
+      <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-0.5 border-b border-ink-200 bg-white px-1 lg:static lg:h-auto lg:gap-2.5 lg:border-0 lg:bg-transparent lg:px-0 lg:pt-2 lg:pb-5">
+        <BackButton href="/pesanan" className="lg:hidden" />
+        <h1 className="flex-1 text-[17px] font-bold text-ink-900 lg:flex-none lg:text-[26px]">Detail pesanan</h1>
+        {code ? (
+          <span className="mr-3 rounded-md bg-toast px-2 py-[3px] text-[11px] font-bold text-white lg:mr-0">{code}</span>
+        ) : null}
+      </header>
+    </>
   );
 }
 
@@ -249,10 +259,10 @@ export function OrderDetail({ code }: { code: string }) {
     return (
       <div className="flex flex-1 flex-col">
         <Header />
-        <div role="status" className="flex flex-col gap-1.5">
-          <Skeleton className="h-24 rounded-none" />
-          <Skeleton className="h-64 rounded-none" />
-          <Skeleton className="h-40 rounded-none" />
+        <div role="status" className="flex flex-col gap-1.5 lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-6">
+          <Skeleton className="h-24 rounded-none lg:rounded-xl" />
+          <Skeleton className="h-64 rounded-none lg:row-span-2 lg:h-[420px] lg:rounded-xl" />
+          <Skeleton className="h-40 rounded-none lg:h-[280px] lg:rounded-xl" />
         </div>
       </div>
     );
@@ -296,40 +306,62 @@ export function OrderDetail({ code }: { code: string }) {
   const contact = phone ? `tel:${phone.replace(/[^\d+]/g, "")}` : "/kontak";
 
   const done = order.status === "selesai";
+  const actions = (
+    <StickyBar className="lg:mt-3 lg:gap-2.5">
+      {rejected || canUploadProof(order) ? (
+        <MLink href={`/pesanan/${order.code}/bayar`} size="lg" block>
+          <UploadIcon className="size-[18px]" />
+          {rejected ? "Unggah ulang bukti" : "Bayar sekarang"}
+        </MLink>
+      ) : (
+        <a href={contact} className="flex h-[50px] flex-1 items-center lg:h-12 hover:bg-brand-50 justify-center gap-2 rounded-[10px] border-[1.5px] border-brand-600 bg-white text-[15px] font-bold text-brand-700">
+          <PhoneIcon className="size-[18px]" />
+          Hubungi toko
+        </a>
+      )}
+      {canCancel(order) && !rejected ? (
+        <MButton variant="dangerOutline" size="lg" className="flex-1 lg:h-12" onClick={() => setCancelOpen(true)}>
+          Batalkan pesanan
+        </MButton>
+      ) : null}
+    </StickyBar>
+  );
 
   return (
-    <div className="flex flex-1 flex-col pb-[76px]">
+    <div className="flex flex-1 flex-col pb-[76px] lg:pb-0">
       <Header code={order.code} />
-      <section className="bg-white p-3">
+      <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-x-6 lg:gap-y-[18px]">
+      <section className="bg-white p-3 lg:col-start-1 lg:row-start-1 lg:bg-transparent lg:p-0">
         <Banner order={order} rejected={rejected} />
       </section>
-      <div className="h-1.5" />
-      <section className="flex flex-col gap-1.5 bg-white p-3">
-        <h2 className="text-[15px] font-bold text-ink-900">Riwayat status</h2>
+      <div className="h-1.5 lg:hidden" />
+      <section className="flex flex-col gap-1.5 bg-white p-3 lg:sticky lg:top-[176px] lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:gap-2 lg:rounded-xl lg:border lg:border-ink-200 lg:p-5">
+        <h2 className="text-[15px] font-bold text-ink-900 lg:text-[17px]">Riwayat status</h2>
         <Timeline steps={steps} />
+        {actions}
       </section>
-      <div className="h-1.5" />
-      <section className={cn("flex flex-col bg-white p-3", done ? "gap-3" : "gap-2.5")}>
-        <h2 className="text-[15px] font-bold text-ink-900">Produk</h2>
+      <div className="h-1.5 lg:hidden" />
+      <section className={cn("flex flex-col bg-white p-3 lg:col-start-1 lg:row-start-2 lg:gap-3.5 lg:rounded-xl lg:border lg:border-ink-200 lg:p-5", done ? "gap-3" : "gap-2.5")}>
+        <h2 className="text-[15px] font-bold text-ink-900 lg:text-[17px]">Produk</h2>
         {order.items.map((item, i) => (
           <div key={item.id} className={cn("flex flex-col gap-2.5", done && i > 0 && "border-t border-ink-200 pt-3")}>
             <div className="flex items-center gap-2.5">
-              <ProductThumb src={item.image} alt="" className="size-14" />
+              <ProductThumb src={item.image} alt="" className="size-14 lg:size-16" />
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <p className="line-clamp-2 text-[13px] font-medium text-ink-900">{item.productName}</p>
+                <p className="line-clamp-2 text-[13px] font-medium text-ink-900 lg:text-sm">{item.productName}</p>
                 <p className="text-xs text-ink-500">
                   {formatRupiah(item.unitPrice)} · x{item.quantity}
                 </p>
               </div>
-              <p className="text-sm font-bold text-ink-900">{formatRupiah(item.unitPrice * item.quantity)}</p>
+              <p className="text-sm font-bold text-ink-900 lg:text-[15px]">{formatRupiah(item.unitPrice * item.quantity)}</p>
             </div>
             {done ? <OrderItemReview code={order.code} item={item} /> : null}
           </div>
         ))}
       </section>
-      <div className="h-1.5" />
-      <section className="flex flex-col gap-2.5 bg-white p-3">
-        <h2 className="text-[15px] font-bold text-ink-900">Pembayaran</h2>
+      <div className="h-1.5 lg:hidden" />
+      <section className="flex flex-col gap-2.5 bg-white p-3 lg:col-start-1 lg:row-start-3 lg:gap-3 lg:rounded-xl lg:border lg:border-ink-200 lg:p-5">
+        <h2 className="text-[15px] font-bold text-ink-900 lg:text-[17px]">Pembayaran</h2>
         <Row label="Metode">{order.paymentMethod === "transfer" ? "Transfer bank" : "Tunai"}</Row>
         <Row label="Pengambilan">{order.fulfillment === "ambil" ? "Ambil di toko" : "Dikirim"}</Row>
         {order.fulfillment === "kirim" && order.address ? (
@@ -338,7 +370,7 @@ export function OrderDetail({ code }: { code: string }) {
           </Row>
         ) : null}
         <Row label="Total">
-          <span className="text-base font-bold text-brand-700">{formatRupiah(order.total)}</span>
+          <span className="text-base font-bold text-brand-700 lg:text-xl">{formatRupiah(order.total)}</span>
         </Row>
         {order.paymentMethod === "transfer" ? (
           <Row label="Bukti transfer">
@@ -358,25 +390,8 @@ export function OrderDetail({ code }: { code: string }) {
           </Row>
         ) : null}
       </section>
+      </div>
 
-      <StickyBar>
-        {rejected || canUploadProof(order) ? (
-          <MLink href={`/pesanan/${order.code}/bayar`} size="lg" block>
-            <UploadIcon className="size-[18px]" />
-            {rejected ? "Unggah ulang bukti" : "Bayar sekarang"}
-          </MLink>
-        ) : (
-          <a href={contact} className="flex h-[50px] flex-1 items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-brand-600 bg-white text-[15px] font-bold text-brand-700">
-            <PhoneIcon className="size-[18px]" />
-            Hubungi toko
-          </a>
-        )}
-        {canCancel(order) && !rejected ? (
-          <MButton variant="dangerOutline" size="lg" className="flex-1" onClick={() => setCancelOpen(true)}>
-            Batalkan pesanan
-          </MButton>
-        ) : null}
-      </StickyBar>
 
       <SheetRoot open={cancelOpen} onOpenChange={setCancelOpen}>
         <BottomSheet title="Batalkan pesanan">

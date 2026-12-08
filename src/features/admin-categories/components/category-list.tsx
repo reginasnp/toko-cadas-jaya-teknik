@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 import { AdminHeader, AdminHeaderAction } from "@/components/layout";
-import { MButton } from "@/components/mobile/m-button";
+import { MButton, MLink } from "@/components/mobile/m-button";
 import { BottomSheet, SheetRoot } from "@/components/mobile/sheet";
 import { EmptyState, ErrorState } from "@/components/shared";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -42,13 +42,13 @@ export function CategoryList() {
       <AdminHeader
         title="Kategori"
         right={
-          <AdminHeaderAction label="Tambah kategori" href="/admin/kategori/baru">
+          <AdminHeaderAction label="Tambah kategori" href="/admin/kategori/baru" className="lg:hidden">
             <PlusIcon className="size-6" strokeWidth={1.8} />
           </AdminHeaderAction>
         }
       />
-      <div className="bg-white px-3 py-2.5">
-        <div className="flex h-11 items-center gap-2 rounded-[10px] bg-ink-50 px-3">
+      <div className="bg-white px-3 py-2.5 lg:mb-4 lg:flex lg:items-center lg:justify-between lg:gap-3 lg:bg-transparent lg:p-0">
+        <div className="flex h-11 items-center gap-2 rounded-[10px] bg-ink-50 px-3 lg:w-[360px] lg:border-[1.5px] lg:border-ink-200 lg:bg-white">
           <SearchIcon className="size-5 text-brand-600" strokeWidth={2} />
           <input
             type="search"
@@ -59,6 +59,10 @@ export function CategoryList() {
             className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-ink-500"
           />
         </div>
+        <MLink href="/admin/kategori/baru" size="lg" className="hidden lg:inline-flex">
+          <PlusIcon className="size-[18px]" />
+          Tambah kategori
+        </MLink>
       </div>
 
       {categories.isError ? (
@@ -82,11 +86,14 @@ export function CategoryList() {
           description={q ? "Coba kata kunci lain." : "Kategori membantu pelanggan menyaring produk di katalog."}
         />
       ) : (
-        <ul>
+        <ul className="lg:grid lg:grid-cols-3 lg:gap-4">
           {rows.map((c) => {
             const used = c.productCount > 0;
             return (
-              <li key={c.id} className="flex items-center gap-2 border-b border-ink-200 bg-white py-2 pr-2 pl-3">
+              <li
+                key={c.id}
+                className="flex items-center gap-2 border-b border-ink-200 bg-white py-2 pr-2 pl-3 lg:rounded-xl lg:border lg:py-4 lg:pr-3 lg:pl-4"
+              >
                 <span className="flex size-[42px] shrink-0 items-center justify-center rounded-xl bg-brand-100">
                   <CategoryIcon slug={c.slug} icon={c.icon} className="size-6 text-brand-600" />
                 </span>

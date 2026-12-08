@@ -100,7 +100,7 @@ function ReviewCard({
 }) {
   const hidden = review.status === "tersembunyi";
   return (
-    <li className="flex flex-col gap-2 border-b border-ink-200 bg-white p-3">
+    <li className="flex flex-col gap-2 border-b border-ink-200 bg-white p-3 lg:rounded-xl lg:border lg:p-5">
       <div className="flex items-center gap-2">
         <p className="flex-1 truncate text-xs font-medium text-ink-500">{review.productName}</p>
         <StatusBadge status={review.status} />
@@ -273,6 +273,7 @@ export function ReviewModeration() {
         title="Ulasan"
         right={
           <AdminHeaderAction
+            className="lg:hidden"
             label={searching ? "Tutup pencarian" : "Cari ulasan"}
             onClick={() => {
               if (searching) {
@@ -286,19 +287,22 @@ export function ReviewModeration() {
           </AdminHeaderAction>
         }
       />
-      {searching ? (
+      <div className="lg:mb-4 lg:flex lg:flex-row-reverse lg:items-center lg:gap-6 lg:border-b lg:border-ink-200">
         <form
           role="search"
-          className="border-b border-ink-200 bg-white px-3 py-2"
+          className={cn(
+            "border-b border-ink-200 bg-white px-3 py-2 lg:w-[360px] lg:shrink-0 lg:border-0 lg:bg-transparent lg:p-0",
+            !searching && "hidden lg:block",
+          )}
           onSubmit={(e) => {
             e.preventDefault();
             setParams({ q: text.trim() || null });
           }}
         >
-          <div className="flex h-11 items-center gap-2 rounded-[10px] bg-ink-50 px-3">
+          <div className="flex h-11 items-center gap-2 rounded-[10px] bg-ink-50 px-3 lg:h-[42px] lg:border lg:border-ink-200 lg:bg-white">
             <SearchIcon className="size-5 text-brand-600" strokeWidth={2} />
             <input
-              autoFocus
+              autoFocus={searching}
               type="search"
               aria-label="Cari ulasan"
               placeholder="Cari komentar, pelanggan, atau produk"
@@ -308,9 +312,12 @@ export function ReviewModeration() {
             />
           </div>
         </form>
-      ) : null}
 
-      <div role="tablist" aria-label="Status ulasan" className="cjt-no-scrollbar flex overflow-x-auto border-b border-ink-200 bg-white">
+      <div
+        role="tablist"
+        aria-label="Status ulasan"
+        className="cjt-no-scrollbar flex overflow-x-auto border-b border-ink-200 bg-white lg:min-w-0 lg:flex-1 lg:gap-2 lg:border-0 lg:bg-transparent"
+      >
         {TABS.map((t) => {
           const active = t.value === filter;
           return (
@@ -321,7 +328,7 @@ export function ReviewModeration() {
               aria-selected={active}
               onClick={() => setParams({ tab: t.value === "semua" ? null : t.value })}
               className={cn(
-                "flex h-[46px] shrink-0 items-center border-b-[3px] px-3.5 text-sm whitespace-nowrap",
+                "flex h-[46px] shrink-0 items-center border-b-[3px] px-3.5 text-sm whitespace-nowrap lg:-mb-px lg:px-2",
                 active ? "border-brand-600 font-bold text-brand-700" : "border-transparent font-medium text-ink-500",
               )}
             >
@@ -331,9 +338,11 @@ export function ReviewModeration() {
           );
         })}
       </div>
+      </div>
 
-      <div className="flex gap-2 border-b border-ink-200 bg-white px-3 py-2.5">
-        <label className={cn(fieldClass, "min-w-0 flex-1")}>
+      <div className="lg:mb-4 lg:flex lg:items-center lg:gap-3">
+      <div className="flex gap-2 border-b border-ink-200 bg-white px-3 py-2.5 lg:border-0 lg:bg-transparent lg:p-0">
+        <label className={cn(fieldClass, "min-w-0 flex-1 lg:w-[320px] lg:flex-none")}>
           <FilterIcon className="size-4 shrink-0 text-ink-500" strokeWidth={2} />
           <span className="flex-1 truncate">
             {data?.productOptions.find((p) => p.id === productId)?.name ?? "Semua produk"}
@@ -372,7 +381,7 @@ export function ReviewModeration() {
       </div>
 
       {data ? (
-        <div className="flex items-center gap-2.5 border-b border-info-border bg-info-soft px-3 py-2.5">
+        <div className="flex items-center gap-2.5 border-b border-info-border bg-info-soft px-3 py-2.5 lg:h-11 lg:flex-1 lg:rounded-[10px] lg:border lg:px-4">
           {data.ratingAvg !== null ? (
             <>
               <Stars
@@ -389,6 +398,7 @@ export function ReviewModeration() {
           )}
         </div>
       ) : null}
+      </div>
 
       <div className="flex flex-1 flex-col">
         {list.isPending ? (
@@ -415,7 +425,7 @@ export function ReviewModeration() {
             }
           />
         ) : (
-          <ul>
+          <ul className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-4">
             {list.data.items.map((review) => (
               <ReviewCard
                 key={review.id}

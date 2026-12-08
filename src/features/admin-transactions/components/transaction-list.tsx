@@ -45,6 +45,8 @@ function compactRupiah(value: number) {
   return `Rp${value}`;
 }
 
+const TX_ROW = "grid-cols-[1fr_1fr_1.2fr_1fr_1fr] items-center gap-4 px-5";
+
 export function TransactionList() {
   const trpc = useTRPC();
   const [chip, setChip] = useState<Chip>("semua");
@@ -73,17 +75,17 @@ export function TransactionList() {
           </AdminHeaderAction>
         }
       />
-      <div className="grid grid-cols-2 gap-2.5 bg-white p-3">
-        <div className="flex flex-col gap-0.5 rounded-[10px] bg-success-soft px-3 py-2.5">
+      <div className="grid grid-cols-2 gap-2.5 bg-white p-3 lg:mb-4 lg:grid-cols-[repeat(2,minmax(0,300px))] lg:gap-4 lg:bg-transparent lg:p-0">
+        <div className="flex flex-col gap-0.5 rounded-[10px] bg-success-soft px-3 py-2.5 lg:rounded-xl lg:px-5 lg:py-4">
           <p className="text-xs text-ink-500">Total diterima</p>
           <p className="text-xl font-bold text-success">{compactRupiah(received).replace(".", ",")}</p>
         </div>
-        <div className="flex flex-col gap-0.5 rounded-[10px] bg-brand-100 px-3 py-2.5">
+        <div className="flex flex-col gap-0.5 rounded-[10px] bg-brand-100 px-3 py-2.5 lg:rounded-xl lg:px-5 lg:py-4">
           <p className="text-xs text-ink-500">Transaksi</p>
           <p className="text-xl font-bold text-brand-700">{list.data?.total ?? 0}</p>
         </div>
       </div>
-      <div className="cjt-no-scrollbar flex gap-2 overflow-x-auto border-b border-ink-200 bg-white px-3 pb-2.5">
+      <div className="cjt-no-scrollbar flex gap-2 overflow-x-auto border-b border-ink-200 bg-white px-3 pb-2.5 lg:mb-4 lg:border-0 lg:bg-transparent lg:p-0">
         {CHIPS.map((c) => (
           <button
             key={c.value}
@@ -100,6 +102,7 @@ export function TransactionList() {
         ))}
       </div>
 
+      <div className="lg:overflow-hidden lg:rounded-xl lg:border lg:border-ink-200 lg:bg-white">
       {list.isPending ? (
         <div role="status" className="flex flex-col">
           {[0, 1, 2, 3].map((i) => (
@@ -119,9 +122,39 @@ export function TransactionList() {
         <EmptyState icon={WalletIcon} title="Belum ada transaksi" description="Pembayaran yang masuk akan tercatat di sini." />
       ) : (
         <ul>
+          <li aria-hidden className={cn(TX_ROW, "hidden bg-ink-50 py-3.5 text-xs font-bold text-ink-500 lg:grid")}>
+            <span>Pesanan</span>
+            <span>Metode</span>
+            <span>Waktu</span>
+            <span>Jumlah</span>
+            <span>Status</span>
+          </li>
           {list.data.items.map((t) => (
-            <li key={t.id} className="border-b border-ink-200 bg-white">
-              <Link href={`/admin/pesanan/${t.orderCode}`} className="flex items-center gap-2.5 p-3">
+            <li key={t.id} className="border-b border-ink-200 bg-white last:border-b-0">
+              <Link href={`/admin/pesanan/${t.orderCode}`} className={cn(TX_ROW, "hidden py-3.5 hover:bg-ink-50 lg:grid")}>
+                <span className="text-sm font-bold text-ink-900">{t.orderCode}</span>
+                <span className="flex items-center gap-2 text-sm text-ink-700">
+                  {t.method === "transfer" ? (
+                    <LandmarkIcon className="size-[18px] text-brand-600" strokeWidth={1.8} />
+                  ) : (
+                    <BanknoteIcon className="size-[18px] text-brand-600" strokeWidth={1.8} />
+                  )}
+                  {t.method === "transfer" ? "Transfer" : "Tunai"}
+                </span>
+                <span className="text-[13px] text-ink-500">{stamp.format(new Date(t.createdAt)).replace(":", ".")}</span>
+                <span className="text-sm font-bold text-ink-900">{formatRupiah(t.amount)}</span>
+                <span>
+                  <span
+                    className={cn(
+                      "inline-flex rounded-md px-2 py-[3px] text-[11px] leading-[1.2] font-bold",
+                      STATUS_TONE[t.status],
+                    )}
+                  >
+                    {PAYMENT_STATUS_LABEL[t.status]}
+                  </span>
+                </span>
+              </Link>
+              <Link href={`/admin/pesanan/${t.orderCode}`} className="flex items-center gap-2.5 p-3 lg:hidden">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-100">
                   {t.method === "transfer" ? (
                     <LandmarkIcon className="size-5 text-brand-600" strokeWidth={1.8} />
@@ -151,6 +184,7 @@ export function TransactionList() {
           ))}
         </ul>
       )}
+      </div>
 
       <SheetRoot open={filterOpen} onOpenChange={setFilterOpen}>
         <BottomSheet title="Filter transaksi">

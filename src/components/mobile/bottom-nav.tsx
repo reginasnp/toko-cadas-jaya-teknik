@@ -20,7 +20,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Navigasi utama"
-      className="sticky bottom-0 z-30 flex h-[68px] w-full shrink-0 border-t border-ink-200 bg-white pb-1.5"
+      className="sticky bottom-0 z-30 flex lg:hidden h-[68px] w-full shrink-0 border-t border-ink-200 bg-white pb-1.5"
     >
       {ITEMS.map(({ href, label, icon: Icon, match }) => {
         const active = match(pathname);

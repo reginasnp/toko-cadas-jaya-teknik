@@ -17,11 +17,13 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Breadcrumb } from "@/components/layout/breadcrumb";
 import { CartButton } from "@/components/mobile/header-buttons";
 import { MLink } from "@/components/mobile/m-button";
 import { useIsCustomer } from "@/features/cart";
 import { signOut } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
+import { AccountLayout } from "./account-sidebar";
 import { useTRPC } from "@/trpc/client";
 
 const STATUS_LINKS: {
@@ -54,7 +56,8 @@ function MenuRow({
       <ChevronRightIcon className="size-[18px] text-ink-500" strokeWidth={2} />
     </>
   );
-  const cls = "flex w-full items-center gap-3.5 border-b border-ink-200 bg-white px-4 py-3.5";
+  const cls =
+    "flex w-full items-center gap-3.5 border-b border-ink-200 bg-white px-4 py-3.5 lg:px-5 lg:last:border-b-0 lg:hover:bg-ink-50";
   return href ? (
     <Link href={href} className={cls}>
       {content}
@@ -83,8 +86,10 @@ export function AccountPage() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <div className="flex flex-col gap-3.5 bg-gradient-to-b from-brand-700 to-brand-500 px-4 pt-[18px] pb-14">
-        <div className="flex items-center justify-end gap-1">
+      <Breadcrumb items={[{ label: "Beranda", href: "/" }, { label: "Akun saya" }]} className="pb-[18px]" />
+      <AccountLayout>
+      <div className="flex flex-col gap-3.5 bg-gradient-to-b from-brand-700 to-brand-500 px-4 pt-[18px] pb-14 lg:rounded-xl lg:px-7 lg:pt-7 lg:pb-16">
+        <div className="flex items-center justify-end gap-1 lg:hidden">
           <CartButton tone="light" />
         </div>
         <div className="flex items-center gap-3.5">
@@ -105,7 +110,7 @@ export function AccountPage() {
         </div>
       </div>
 
-      <div className="relative z-10 mx-3 -mt-11 rounded-[14px] bg-white px-3 py-3.5 shadow-[0_8px_24px_rgba(10,40,70,.16)]">
+      <div className="relative z-10 mx-3 -mt-11 rounded-[14px] bg-white px-3 py-3.5 shadow-[0_8px_24px_rgba(10,40,70,.16)] lg:mx-6 lg:px-6 lg:py-5">
         <div className="flex items-center gap-2">
           <p className="flex-1 text-[15px] font-bold text-ink-900">Pesanan saya</p>
           <Link href="/pesanan" className="text-[13px] font-bold text-brand-600">
@@ -136,7 +141,8 @@ export function AccountPage() {
         </div>
       </div>
 
-      <div className="h-3" />
+      <div className="h-3 lg:h-5" />
+      <div className="flex flex-col lg:overflow-hidden lg:rounded-xl lg:border lg:border-ink-200 lg:bg-white">
       <MenuRow href="/favorit" icon={HeartIcon} label="Favorit saya" />
       <MenuRow href="/pesanan" icon={ReceiptTextIcon} label="Riwayat pesanan" />
       <MenuRow href="/kontak" icon={PhoneIcon} label="Kontak dan lokasi toko" />
@@ -150,6 +156,8 @@ export function AccountPage() {
           </MLink>
         </div>
       )}
+      </div>
+      </AccountLayout>
     </div>
   );
 }

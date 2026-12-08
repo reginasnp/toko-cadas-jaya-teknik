@@ -14,6 +14,7 @@ import {
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
+import { CheckoutSteps } from "@/components/layout/checkout-steps";
 import { MButton } from "@/components/mobile/m-button";
 import { BottomSheet, SheetClose, SheetRoot } from "@/components/mobile/sheet";
 import { StickyBar } from "@/components/mobile/sticky-bar";
@@ -131,21 +132,30 @@ export function PaymentPage({ code }: { code: string }) {
   }
 
   const header = (
-    <TopBar
-      title="Pembayaran"
-      backHref={`/pesanan/${code}`}
-      cart={false}
-      right={<span className="px-3 text-xs font-medium text-ink-500">{code}</span>}
-    />
+    <>
+      <TopBar
+        title="Pembayaran"
+        backHref={`/pesanan/${code}`}
+        cart={false}
+        className="lg:hidden"
+        right={<span className="px-3 text-xs font-medium text-ink-500">{code}</span>}
+      />
+      <CheckoutSteps current={3} />
+    </>
   );
+
+  function openPicker() {
+    if (window.matchMedia("(min-width: 1024px)").matches) galleryRef.current?.click();
+    else setPickerOpen(true);
+  }
 
   if (isPending) {
     return (
       <div className="flex flex-1 flex-col">
         {header}
-        <div role="status" className="flex flex-col gap-1.5">
-          <Skeleton className="h-36 rounded-none" />
-          <Skeleton className="h-36 rounded-none" />
+        <div role="status" className="flex flex-col gap-1.5 lg:flex-row-reverse lg:items-start lg:gap-6">
+          <Skeleton className="h-36 rounded-none lg:h-[360px] lg:w-[380px] lg:rounded-xl" />
+          <Skeleton className="h-36 rounded-none lg:h-[420px] lg:flex-1 lg:rounded-xl" />
         </div>
       </div>
     );
@@ -164,7 +174,7 @@ export function PaymentPage({ code }: { code: string }) {
     return (
       <div className="flex flex-1 flex-col">
         {header}
-        <div className="flex flex-col items-center gap-3 bg-white px-4 py-8">
+        <div className="flex flex-col items-center gap-3 bg-white px-4 py-8 lg:rounded-xl lg:border lg:border-ink-200 lg:py-16">
           <OrderStatusBadge status={order.status} />
           <p className="text-center text-sm text-ink-500">
             Pesanan ini tidak sedang menunggu pembayaran transfer.
@@ -189,55 +199,92 @@ export function PaymentPage({ code }: { code: string }) {
   }
 
   return (
-    <div className="flex flex-1 flex-col pb-[76px]">
+    <div className="flex flex-1 flex-col pb-[76px] lg:pb-0">
       {header}
-      <section className="flex flex-col items-center gap-2 bg-white px-4 py-[18px]">
+      <div className="flex flex-col lg:flex-row-reverse lg:items-start lg:gap-6">
+      <section className="flex flex-col items-center gap-2 bg-white px-4 py-[18px] lg:sticky lg:top-[176px] lg:w-[380px] lg:shrink-0 lg:items-stretch lg:gap-3.5 lg:rounded-xl lg:border lg:border-ink-200 lg:p-5">
         <p className="text-[13px] text-ink-500">Total yang harus ditransfer</p>
-        <p className="text-[30px] leading-[1.35] font-bold text-brand-700">{formatRupiah(order.total)}</p>
+        <p className="text-[30px] leading-[1.35] font-bold text-brand-700 lg:text-4xl lg:leading-tight">
+          {formatRupiah(order.total)}
+        </p>
         {order.expiresAt ? <PaymentCountdown expiresAt={order.expiresAt} onExpire={() => router.refresh()} /> : null}
         <p className="text-xs text-ink-500">Stok pesananmu kami tahan sampai waktunya habis.</p>
+        <div className="hidden flex-col gap-3.5 lg:flex">
+          <div className="h-px bg-ink-200" />
+          <div className="flex items-center gap-2 text-sm">
+            <span className="flex-1 text-ink-500">Kode pesanan</span>
+            <span className="font-bold text-ink-900">{order.code}</span>
+          </div>
+          <div className="flex items-center gap-2 text-sm">
+            <span className="flex-1 text-ink-500">Status</span>
+            <OrderStatusBadge status={order.status} />
+          </div>
+          {order.items[0] ? (
+            <div className="flex items-center gap-2.5">
+              <div className="size-12 shrink-0 overflow-hidden rounded-lg bg-ink-100">
+                {order.items[0].image ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={order.items[0].image} alt="" className="size-full object-cover" />
+                ) : null}
+              </div>
+              <p className="line-clamp-2 flex-1 text-[13px] font-medium text-ink-900">
+                {order.items[0].productName}
+                {order.items.length > 1 ? ` dan ${order.items.length - 1} produk lain` : ""}
+              </p>
+            </div>
+          ) : null}
+        </div>
       </section>
-      <div className="h-1.5" />
+      <div className="h-1.5 lg:hidden" />
 
-      <section className="flex flex-col gap-2.5 bg-white p-3">
-        <h2 className="text-[15px] font-bold text-ink-900">Transfer ke rekening</h2>
+      <div className="flex flex-col lg:flex-1 lg:gap-[18px]">
+      <section className="flex flex-col gap-2.5 bg-white p-3 lg:gap-3.5 lg:rounded-xl lg:border lg:border-ink-200 lg:p-5">
+        <h2 className="text-[15px] font-bold text-ink-900 lg:text-lg">Transfer ke rekening</h2>
         {banks.length === 0 ? (
           <p className="text-sm text-ink-500">Rekening tujuan belum diatur. Hubungi toko.</p>
         ) : (
           banks.map((bank) => (
             <div key={`${bank.bank}-${bank.number}`} className="flex items-center gap-2.5">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-[10px] bg-brand-100">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-[10px] bg-brand-100 lg:size-14 lg:rounded-xl">
                 <LandmarkIcon className="size-6 text-brand-600" strokeWidth={2} />
               </span>
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <p className="text-sm font-bold text-ink-900">{bank.bank}</p>
-                <p className="text-lg font-bold tracking-[0.5px] text-brand-700">{bank.number}</p>
+                <p className="text-lg font-bold tracking-[0.5px] text-brand-700 lg:text-[26px]">{bank.number}</p>
                 <p className="text-[13px] text-ink-500">a.n. {bank.holder}</p>
               </div>
               <button
                 type="button"
                 onClick={() => copy(bank.number)}
-                className="flex items-center gap-1 rounded-lg border-[1.5px] border-brand-600 px-2.5 py-2 text-[13px] font-bold text-brand-700"
+                className="flex items-center gap-1 rounded-lg border-[1.5px] border-brand-600 px-2.5 py-2 text-[13px] font-bold text-brand-700 hover:bg-brand-50 lg:px-4 lg:py-2.5"
               >
                 <CopyIcon className="size-4" />
-                Salin
+                Salin<span className="hidden lg:inline"> nomor</span>
               </button>
             </div>
           ))
         )}
         <div className="flex items-center gap-2.5 rounded-[10px] border border-info-border bg-info-soft px-2.5 py-2">
           <InfoIcon className="size-5 shrink-0 text-brand-700" strokeWidth={2} />
-          <p className="text-[13px] text-ink-900">Pastikan nominal transfer sama persis dengan total di atas.</p>
+          <p className="text-[13px] text-ink-900">
+            Pastikan nominal transfer sama persis<span className="lg:hidden"> dengan total di atas</span>
+            <span className="hidden lg:inline">: {formatRupiah(order.total)}</span>.
+          </p>
         </div>
       </section>
-      <div className="h-1.5" />
+      <div className="h-1.5 lg:hidden" />
 
-      <section className="flex flex-col gap-2.5 bg-white p-3">
-        <h2 className="text-[15px] font-bold text-ink-900">Bukti transfer</h2>
+      <section className="flex flex-col gap-2.5 bg-white p-3 lg:gap-3.5 lg:rounded-xl lg:border lg:border-ink-200 lg:p-5">
+        <h2 className="text-[15px] font-bold text-ink-900 lg:text-lg">Bukti transfer</h2>
         <button
           type="button"
-          onClick={() => setPickerOpen(true)}
-          className="relative flex h-[132px] flex-col items-center justify-center gap-1.5 overflow-hidden rounded-xl border-2 border-dashed border-brand-500 bg-brand-50"
+          onClick={openPicker}
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            pick(e.dataTransfer.files?.[0]);
+          }}
+          className="relative flex h-[132px] flex-col items-center justify-center gap-1.5 overflow-hidden rounded-xl border-2 border-dashed border-brand-500 bg-brand-50 lg:h-[200px] lg:gap-2 lg:hover:bg-brand-100/60"
         >
           {preview ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -245,20 +292,34 @@ export function PaymentPage({ code }: { code: string }) {
           ) : (
             <>
               <UploadIcon className="size-[30px] text-brand-600" strokeWidth={1.8} />
-              <span className="text-[15px] font-bold text-brand-700">Ketuk untuk unggah bukti</span>
+              <span className="text-[15px] font-bold text-brand-700 lg:hidden">Ketuk untuk unggah bukti</span>
+              <span className="hidden text-base font-bold text-brand-700 lg:inline">
+                Tarik berkas ke sini atau klik untuk memilih
+              </span>
               <span className="text-xs text-ink-500">JPG, PNG, atau WebP · maksimal 2 MB</span>
             </>
           )}
         </button>
+        <MButton
+          size="lg"
+          className="hidden h-[52px] w-[260px] lg:inline-flex"
+          disabled={busy}
+          onClick={() => (file ? send() : openPicker())}
+        >
+          <UploadIcon className="size-[18px]" />
+          {file ? "Kirim bukti transfer" : "Unggah bukti transfer"}
+        </MButton>
       </section>
-      <div className="h-1.5" />
+      <div className="h-1.5 lg:hidden" />
 
-      <section className="flex items-center gap-2 bg-white p-3">
+      <section className="flex items-center gap-2 bg-white p-3 lg:hidden">
         <p className="flex-1 text-sm text-ink-500">Status pesanan</p>
         <OrderStatusBadge status={order.status} />
       </section>
+      </div>
+      </div>
 
-      <StickyBar>
+      <StickyBar className="lg:hidden">
         <MButton
           size="lg"
           block

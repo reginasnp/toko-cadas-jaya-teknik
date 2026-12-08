@@ -31,15 +31,28 @@ import {
   type CheckoutValues,
 } from "../schemas";
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({
+  title,
+  step,
+  className,
+  children,
+}: {
+  title: string;
+  step?: number;
+  className?: string;
+  children: React.ReactNode;
+}) {
   return (
-    <>
-      <section className="flex flex-col gap-2.5 bg-white p-3">
-        <h2 className="text-[15px] font-bold text-ink-900">{title}</h2>
+    <div className={cn("flex flex-col", className)}>
+      <section className="flex flex-col gap-2.5 bg-white p-3 lg:gap-3.5 lg:rounded-xl lg:border lg:border-ink-200 lg:p-5">
+        <h2 className="text-[15px] font-bold text-ink-900 lg:text-[17px]">
+          {step ? <span className="hidden lg:inline">{step}. </span> : null}
+          {title}
+        </h2>
         {children}
       </section>
-      <div className="h-1.5 shrink-0" />
-    </>
+      <div className="h-1.5 shrink-0 lg:hidden" />
+    </div>
   );
 }
 
@@ -197,6 +210,53 @@ export function CheckoutForm({
   const hours = settings.data?.openingHours ? todayHours(settings.data.openingHours) : null;
   const storeLine = `${storeAddress}${hours?.open ? ` · Buka ${hours.from.replace(":", ".")} – ${hours.to.replace(":", ".")}` : ""}`;
   const shippingValue = values.fulfillment === "kirim" ? "Dikonfirmasi toko" : "Rp0";
+  const itemList = (
+  <ul className="flex flex-col">
+    {chosen.map((item) => {
+      const bad = !item.purchasable;
+      return (
+        <li
+          key={item.id}
+          className={cn(
+            "flex items-center gap-2.5 py-2",
+            bad && "-mx-3 bg-error-soft px-3 lg:-mx-5 lg:px-5",
+          )}
+        >
+          <ProductThumb src={item.image} alt="" className="size-14 lg:size-16" />
+          <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
+            <p className="line-clamp-2 text-[13px] font-medium text-ink-900 lg:text-sm">{item.name}</p>
+            {bad ? (
+              <p className="text-xs font-bold text-error">Habis. Baru saja dipesan pelanggan lain.</p>
+            ) : (
+              <p className="text-xs text-ink-500">
+                {formatRupiah(item.price)} · x{item.quantity}
+              </p>
+            )}
+          </div>
+          {bad ? (
+            <span className="inline-flex items-center gap-1 rounded-md bg-error-soft px-2 py-[3px] text-[11px] font-bold text-error">
+              <TriangleAlertIcon className="size-3" />
+              Habis
+            </span>
+          ) : (
+            <p className="text-sm font-bold text-ink-900">{formatRupiah(item.price * item.quantity)}</p>
+          )}
+        </li>
+      );
+    })}
+  </ul>
+  );
+  const lockNotice = (
+    <div className="flex gap-2.5 rounded-[10px] border border-info-border bg-info-soft p-3">
+      <ClockIcon className="size-5 shrink-0 text-brand-700" strokeWidth={2} />
+      <p className="text-[13px] text-ink-900">
+        Stokmu kami kunci setelah kamu ketuk Buat pesanan.
+        {values.paymentMethod === "transfer"
+          ? ` Transfer dalam ${settings.data?.paymentWindowHours ?? 24} jam, kalau tidak pesanan dibatalkan otomatis.`
+          : ""}
+      </p>
+    </div>
+  );
 
   return (
     <>
@@ -206,11 +266,12 @@ export function CheckoutForm({
           submit();
         }}
         noValidate
-        className="flex flex-1 flex-col pb-[76px]"
+        className="flex flex-1 flex-col pb-[76px] lg:flex-row lg:items-start lg:gap-6 lg:pb-0"
       >
+        <div className="flex flex-col lg:flex-1 lg:gap-[18px]">
         {hasProblem ? (
-          <div className="bg-white px-3 py-2.5">
-            <div className="flex gap-2.5 rounded-[10px] border border-error-border bg-error-soft p-3">
+          <div className="bg-white px-3 py-2.5 lg:bg-transparent lg:p-0">
+            <div className="flex gap-2.5 rounded-[10px] border border-error-border bg-error-soft p-3 lg:p-4">
               <TriangleAlertIcon className="size-5 shrink-0 text-error" strokeWidth={2} />
               <div className="flex flex-col gap-0.5">
                 <p className="text-sm font-bold text-error">Stok tidak cukup</p>
@@ -224,8 +285,8 @@ export function CheckoutForm({
           </div>
         ) : null}
 
-        <Section title="Pengambilan">
-          <div className="flex rounded-[10px] bg-ink-50 p-[3px]" role="tablist" aria-label="Cara pengambilan">
+        <Section title="Pengambilan" step={1}>
+          <div className="flex rounded-[10px] bg-ink-50 p-[3px] lg:w-[360px] lg:p-1" role="tablist" aria-label="Cara pengambilan">
             {(
               [
                 ["kirim", "Kirim", TruckIcon],
@@ -239,7 +300,7 @@ export function CheckoutForm({
                 aria-selected={values.fulfillment === value}
                 onClick={() => update("fulfillment", value)}
                 className={cn(
-                  "flex h-[42px] flex-1 items-center justify-center gap-1.5 rounded-lg text-sm font-bold",
+                  "flex h-[42px] flex-1 items-center justify-center gap-1.5 rounded-lg text-sm font-bold lg:h-11 lg:gap-2",
                   values.fulfillment === value
                     ? "bg-white text-brand-700 shadow-[0_1px_4px_rgba(10,40,70,.15)]"
                     : "text-ink-500",
@@ -272,7 +333,8 @@ export function CheckoutForm({
           )}
         </Section>
 
-        <Section title="Data penerima">
+        <Section title="Data penerima" step={2}>
+          <div className="flex flex-col gap-2.5 lg:flex-row lg:gap-4 lg:[&>*]:flex-1">
           <Field id="recipientName" label="Nama penerima" error={errors.recipientName}>
             <input
               id="recipientName"
@@ -294,47 +356,15 @@ export function CheckoutForm({
               className={inputClass(Boolean(errors.phone))}
             />
           </Field>
+          </div>
         </Section>
 
-        <Section title="Ringkasan pesanan">
-          <ul className="flex flex-col">
-            {chosen.map((item) => {
-              const bad = !item.purchasable;
-              return (
-                <li
-                  key={item.id}
-                  className={cn(
-                    "flex items-center gap-2.5 py-2",
-                    bad && "-mx-3 bg-error-soft px-3",
-                  )}
-                >
-                  <ProductThumb src={item.image} alt="" className="size-14" />
-                  <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
-                    <p className="line-clamp-2 text-[13px] font-medium text-ink-900">{item.name}</p>
-                    {bad ? (
-                      <p className="text-xs font-bold text-error">Habis. Baru saja dipesan pelanggan lain.</p>
-                    ) : (
-                      <p className="text-xs text-ink-500">
-                        {formatRupiah(item.price)} · x{item.quantity}
-                      </p>
-                    )}
-                  </div>
-                  {bad ? (
-                    <span className="inline-flex items-center gap-1 rounded-md bg-error-soft px-2 py-[3px] text-[11px] font-bold text-error">
-                      <TriangleAlertIcon className="size-3" />
-                      Habis
-                    </span>
-                  ) : (
-                    <p className="text-sm font-bold text-ink-900">{formatRupiah(item.price * item.quantity)}</p>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+        <Section title="Ringkasan pesanan" className="lg:hidden">
+          {itemList}
         </Section>
 
-        <Section title="Metode pembayaran">
-          <div className="flex gap-2" role="radiogroup" aria-label="Metode pembayaran">
+        <Section title="Metode pembayaran" step={3}>
+          <div className="flex gap-2 lg:gap-3" role="radiogroup" aria-label="Metode pembayaran">
             {(
               [
                 ["transfer", "Transfer", "Unggah bukti bayar", LandmarkIcon],
@@ -348,23 +378,24 @@ export function CheckoutForm({
                 aria-checked={values.paymentMethod === value}
                 onClick={() => update("paymentMethod", value)}
                 className={cn(
-                  "flex flex-1 flex-col gap-1 rounded-[10px] border-2 p-2.5 text-left",
+                  "flex flex-1 flex-col gap-1 rounded-[10px] border-2 p-2.5 text-left lg:p-3.5",
                   values.paymentMethod === value
                     ? "border-brand-600 bg-brand-50"
                     : "border-ink-200 bg-white",
                 )}
               >
-                <span className="flex items-center gap-1.5 text-sm font-bold text-ink-900">
-                  <Icon className="size-[18px] text-brand-600" strokeWidth={2} />
+                <span className="flex items-center gap-1.5 text-sm font-bold text-ink-900 lg:gap-2 lg:text-[15px]">
+                  <Icon className="size-[18px] text-brand-600 lg:size-5" strokeWidth={2} />
                   {label}
                 </span>
-                <span className="text-[11px] text-ink-500">{hint}</span>
+                <span className="text-[11px] text-ink-500 lg:text-xs">{hint}</span>
               </button>
             ))}
           </div>
+          <div className="hidden lg:block">{lockNotice}</div>
         </Section>
 
-        <section className="flex flex-col gap-2 bg-white p-3">
+        <section className="flex flex-col gap-2 bg-white p-3 lg:hidden">
           <div className="flex items-center gap-2">
             <p className="flex-1 text-sm text-ink-500">Subtotal produk</p>
             <p className="text-sm font-medium text-ink-900">{formatRupiah(subtotal)}</p>
@@ -379,21 +410,40 @@ export function CheckoutForm({
             <p className="text-lg font-bold text-brand-700">{formatRupiah(subtotal)}</p>
           </div>
         </section>
-        <div className="h-2" />
-        <div className="px-3 pb-3">
-          <div className="flex gap-2.5 rounded-[10px] border border-info-border bg-info-soft p-3">
-            <ClockIcon className="size-5 shrink-0 text-brand-700" strokeWidth={2} />
-            <p className="text-[13px] text-ink-900">
-              Stokmu kami kunci setelah kamu ketuk Buat pesanan.
-              {values.paymentMethod === "transfer"
-                ? ` Transfer dalam ${settings.data?.paymentWindowHours ?? 24} jam, kalau tidak pesanan dibatalkan otomatis.`
-                : ""}
-            </p>
-          </div>
+        <div className="h-2 lg:hidden" />
+        <div className="px-3 pb-3 lg:hidden">{lockNotice}</div>
         </div>
+
+        <aside className="sticky top-[176px] hidden w-[380px] shrink-0 flex-col gap-3.5 rounded-xl border border-ink-200 bg-white p-5 lg:flex">
+          <h2 className="text-lg font-bold text-ink-900">Ringkasan pesanan</h2>
+          {itemList}
+          <div className="h-px bg-ink-200" />
+          <div className="flex items-center gap-2 text-sm">
+            <p className="flex-1 text-ink-500">Subtotal produk</p>
+            <p className="font-medium text-ink-900">{formatRupiah(subtotal)}</p>
+          </div>
+          <div className="flex items-center gap-2 text-sm">
+            <p className="flex-1 text-ink-500">Ongkir</p>
+            <p className="font-medium text-ink-900">{shippingValue}</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <p className="flex-1 text-[15px] font-bold text-ink-900">Total pembayaran</p>
+            <p className="text-2xl font-bold text-brand-700">{formatRupiah(subtotal)}</p>
+          </div>
+          {hasProblem ? (
+            <MButton size="lg" block className="h-[54px]" loading={adjusting} onClick={updateCart}>
+              <RefreshCwIcon className="size-[18px]" />
+              Perbarui keranjang
+            </MButton>
+          ) : (
+            <MButton type="submit" size="lg" block className="h-[54px]" loading={busy}>
+              Buat pesanan
+            </MButton>
+          )}
+        </aside>
       </form>
 
-      <StickyBar>
+      <StickyBar className="lg:hidden">
         <div className="flex flex-1 flex-col">
           <span className="text-xs text-ink-500">Total pembayaran</span>
           <span className="text-[17px] leading-[1.3] font-bold text-brand-700">{formatRupiah(subtotal)}</span>

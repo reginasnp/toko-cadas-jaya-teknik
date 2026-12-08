@@ -4,6 +4,7 @@ import { catalogHref, ProductCard } from "@/features/catalog";
 import { getCategories, getLatestProducts, getUsedPicks } from "../data";
 import { categoryIcon } from "./category-icon";
 import { HeroBanner } from "./hero-banner";
+import { HomeDesktop } from "./home-desktop";
 import { HomeHeader, HomeNotice } from "./home-header";
 
 const MAX_CATEGORIES = 8;
@@ -47,9 +48,19 @@ export async function HomePage() {
   const featuredIds = new Set(featured.map((p) => p.id));
   const recommended = latest.filter((p) => !featuredIds.has(p.id)).slice(0, 6);
   const heroImages = latest.flatMap((p) => (p.image ? [p.image] : [])).slice(0, 3);
+  const desktopFeatured = latest.filter((p) => p.condition === "baru").slice(0, 5);
+  const desktopFeaturedIds = new Set(desktopFeatured.map((p) => p.id));
 
   return (
-    <div className="flex flex-col">
+    <>
+    <HomeDesktop
+      categories={categories}
+      featured={desktopFeatured}
+      used={used.items.slice(0, 5)}
+      recommended={latest.filter((p) => !desktopFeaturedIds.has(p.id)).slice(0, 10)}
+      heroImages={latest.flatMap((p) => (p.image ? [p.image] : [])).slice(0, 4)}
+    />
+    <div className="flex flex-col lg:hidden">
       <div className="sticky top-0 z-30">
         <HomeNotice />
         <HomeHeader />
@@ -136,5 +147,6 @@ export async function HomePage() {
         </p>
       ) : null}
     </div>
+    </>
   );
 }

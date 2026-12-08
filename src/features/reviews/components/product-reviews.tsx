@@ -116,20 +116,20 @@ export function ProductReviews({
   }, [ready]);
 
   return (
-    <section ref={sectionRef} id="ulasan" aria-labelledby="penilaian-produk" className="flex scroll-mt-14 flex-col gap-3 bg-white p-3">
+    <section ref={sectionRef} id="ulasan" aria-labelledby="penilaian-produk" className="flex scroll-mt-14 flex-col gap-3 bg-white p-3 lg:scroll-mt-[180px] lg:gap-5 lg:rounded-xl lg:border lg:border-ink-200 lg:p-6">
       <div className="flex items-center">
-        <h2 id="penilaian-produk" className="flex-1 text-base font-bold text-ink-900">
+        <h2 id="penilaian-produk" className="flex-1 text-base font-bold text-ink-900 lg:text-[22px]">
           Penilaian produk
         </h2>
         {reviewCount > 0 ? (
-          <button type="button" onClick={() => setOpen(true)} className="text-[13px] font-bold text-brand-600">
+          <button type="button" onClick={() => setOpen(true)} className="text-[13px] font-bold text-brand-600 lg:text-sm">
             Lihat semua
           </button>
         ) : null}
       </div>
 
       {reviewCount === 0 || ratingAvg === null ? (
-        <div className="flex flex-col items-center gap-1.5 rounded-[10px] bg-ink-50 px-3 py-[18px] text-center">
+        <div className="flex flex-col items-center gap-1.5 rounded-[10px] bg-ink-50 px-3 py-[18px] text-center lg:py-10">
           <MessageSquareIcon className="size-8 text-ink-400" strokeWidth={1.6} />
           <p className="text-[15px] font-bold text-ink-900">Belum ada ulasan</p>
           <p className="max-w-[280px] text-[13px] text-ink-500">
@@ -137,21 +137,25 @@ export function ProductReviews({
           </p>
         </div>
       ) : (
-        <>
-          <div className="flex items-center gap-3 rounded-[10px] bg-ink-50 p-3">
-            <p className="text-[30px] leading-none font-bold text-ink-900">
+        <div className="flex flex-col gap-3 lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start lg:gap-8">
+          <div className="flex items-center gap-3 rounded-[10px] bg-ink-50 p-3 lg:flex-col lg:items-start lg:gap-2 lg:rounded-xl lg:p-5">
+            <p className="text-[30px] leading-none font-bold text-ink-900 lg:text-[44px]">
               {formatRating(ratingAvg)}
-              <span className="text-sm font-medium text-ink-500">/5</span>
+              <span className="text-sm font-medium text-ink-500 lg:text-lg">/5</span>
             </p>
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-1 lg:gap-2">
               <Stars
                 value={ratingAvg}
                 label={`Rating rata-rata ${formatRating(ratingAvg)} dari 5`}
                 className="size-4"
               />
-              <p className="text-xs text-ink-500">{reviewCount} ulasan dari pembeli</p>
+              <p className="text-xs text-ink-500 lg:text-sm">{reviewCount} ulasan dari pembeli</p>
             </div>
+            <p className="hidden border-t border-ink-200 pt-2 text-xs text-ink-500 lg:block">
+              Rata-rata dihitung dari ulasan pembeli yang pesanannya sudah Selesai.
+            </p>
           </div>
+          <div className="flex flex-col gap-3 lg:gap-[18px]">
           {preview.isPending ? (
             <Skeleton className="h-20 rounded-[10px]" />
           ) : (
@@ -166,12 +170,13 @@ export function ProductReviews({
             </ul>
           )}
           {reviewCount > PREVIEW_LIMIT ? (
-            <MButton variant="outline" size="sm" block onClick={() => setOpen(true)}>
+            <MButton variant="outline" size="sm" block className="lg:w-fit lg:px-5" onClick={() => setOpen(true)}>
               Lihat semua {reviewCount} ulasan
             </MButton>
           ) : null}
+          </div>
           <AllReviewsSheet productId={productId} open={open} onOpenChange={setOpen} />
-        </>
+        </div>
       )}
     </section>
   );
